@@ -1,6 +1,6 @@
 {
-  "version": "spatial-2026-11-30",
-  "status": "Read from current Unity editor source; not compiled or runtime-tested by GitHub agent.",
+  "version": "spatial-2026-11-30-r2",
+  "status": "Inspected updated Unity source on 2026-11-30; prior clean compilation succeeded; latest edits and runtime acceptance pending.",
   "sourceFiles": [
     "MY_WavePlanData.cs",
     "MY_WavePlanAiPromptBuilder.cs",
@@ -13,10 +13,10 @@
       "waves"
     ],
     "requiredWaveFields": [
-      "stageIndex",
       "count",
       "spawn.intervalSeconds",
-      "enemyPrefabName"
+      "enemyPrefabName",
+      "spawnPoint"
     ],
     "spatialRequired": {
       "timingMode": "SpatialAuto",
@@ -60,18 +60,18 @@
       "spawnTeleportDuration"
     ],
     "manual": {
-      "timingMode": "Manual",
-      "kmStart": "positive finite and unique within stage; legacy workflow only"
+      "status": "Retired for new authoring; do not emit Manual or use KM as authoring gate."
     },
     "spatial": {
       "kmStart": "omit; Unity derives order estimate at validation/application",
       "spatialBeforePadding": 0.5,
       "insideFraction": 0.2,
       "deepFraction": 0.4,
-      "trigger": "actual marker crossing relative to GameplayPlayerBounds; signed scroll direction"
+      "trigger": "actual marker crossing relative to GameplayPlayerBounds; signed scroll direction",
+      "spawnPoint": "Required explicit existing active Layer0 leaf, stableId or exact hierarchy path. No default, group, inactive or generated-on-import points."
     },
     "stage": {
-      "mode": "Prefer Add Waves to Existing Stage Lines / TryApplyJsonAddToStageLines when all stages have authored lines; Unity assigns and sorts by spatial placement. Supply stageIndex as required by current DTO; do not invent boundaries.",
+      "mode": "All stages require designer-authored End Lines. stageIndex optional derived hint; omit in new JSON. Both TryApplyJsonAddToStageLines and TryApplyJsonReplaceAll calculate stage and sort. Maximum 40 waves per stage.",
       "boss": "Boss is a wave within a semantic area. User requirement: boss stops scroll and KM until defeated; does not end stage. Runtime verification pending.",
       "transition": "Spatial default requested; Clear All / Manual event optional when implemented. Not JSON fields."
     },
@@ -102,8 +102,9 @@
       "rule": "Exact valid pickup name. Omitted normal wave: deterministic random valid pickup; Humanity defaults none."
     },
     "automation": {
-      "current": "MY_WaveManagerAutomation.TryImportAndApplyActiveSceneFile -> TryApplyJsonReplaceAll",
-      "warning": "Destructive replacement; do not use for add-to-stage-lines until Unity agent confirms equivalent non-destructive automation. Verify stage preservation."
+      "current": "TryApplyJsonReplaceAll replaces wave lists only; preserves stage names, IDs, settings and End Lines according to updated ApplyPlan source.",
+      "append": "TryApplyJsonAddToStageLines available in Reverse Wave Authoring; automation facade currently invokes replacement.",
+      "warning": "Replacement removes existing waves. Verify current scene, stage layout and runtime acceptance before Apply."
     },
     "publisher": {
       "transport": "Direct GitHub API; GitHub CLI not required",
@@ -112,13 +113,12 @@
     }
   },
   "example": {
-    "warning": "Shape only; replace all placeholder identities with current verified live catalog values. Not import-ready.",
+    "warning": "Shape only; replace placeholder identities from fresh export. Stage End Lines must already exist. Not import-ready.",
     "planTitle": "Spatial wave plan",
     "waves": [
       {
         "id": "wave-01",
         "displayName": "Opening",
-        "stageIndex": 0,
         "timingMode": "SpatialAuto",
         "spatialEntry": "Before",
         "spawnType": "Auto",
