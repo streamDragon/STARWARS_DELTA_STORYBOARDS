@@ -100,7 +100,7 @@
     "Read current spawnable prefab catalog, stable spawn IDs or exact hierarchy paths, stage end lines, actual spline shapes and roads.",
     "Plan spatial waves; use timingMode SpatialAuto, spatialEntry Before/Edge/Inside/Deep and spawnType Auto. Use per-wave speed. Do not author new weapons fields.",
     "Generate overlays with selected existing markers and translated spline geometry. Label preview and never infer collision clearance.",
-    "Only produce import-ready proposals from fresh validated data. Use Add Waves to Existing Stage Lines where available; automation currently Replace All and needs Unity-side stage-preservation verification."
+    "Only produce import-ready proposals from fresh validated data. All stages require existing designer-authored End Lines. Omit stageIndex and kmStart; Unity assigns and sorts them. Add Waves appends; automated Replace All replaces only waves, preserving Stage End Lines according to current source. Runtime validation remains required."
   ],
   "rules": [
     "No reuse of pre-reset waves or generated anchors unless confirmed in a new export.",
@@ -108,7 +108,8 @@
     "Stages are semantic designer-authored areas; do not split on bosses. Boss stops progression until defeated per user requirement; runtime verification pending.",
     "Sort by spatial trigger position, not guessed elapsed seconds. Do not invent stage lines.",
     "Keep legacy exports available for historical inspection but out of default planning.",
-    "Do not expose credentials."
+    "Do not expose credentials.",
+    "Do not create or move spawn points during JSON import; request Level Builder placement first if no existing active leaf fits."
   ],
   "tester": {
     "reportedWaveCount": 0,
