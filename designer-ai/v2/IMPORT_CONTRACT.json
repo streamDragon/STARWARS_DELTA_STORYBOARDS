@@ -1,0 +1,137 @@
+{
+  "version": "spatial-2026-11-30",
+  "status": "Read from current Unity editor source; not compiled or runtime-tested by GitHub agent.",
+  "sourceFiles": [
+    "MY_WavePlanData.cs",
+    "MY_WavePlanAiPromptBuilder.cs",
+    "MY_WaveManagerAutomation.cs",
+    "MY_WaveAiTempGitHubPublisher.cs"
+  ],
+  "canonical": {
+    "topLevel": [
+      "planTitle",
+      "waves"
+    ],
+    "requiredWaveFields": [
+      "stageIndex",
+      "count",
+      "spawn.intervalSeconds",
+      "enemyPrefabName"
+    ],
+    "spatialRequired": {
+      "timingMode": "SpatialAuto",
+      "spatialEntry": [
+        "Before",
+        "Edge",
+        "Inside",
+        "Deep"
+      ],
+      "spawnType": "Auto",
+      "spawnPoint": "Exact stableId or full active-scene Layer0 leaf hierarchy path; never SP### visualId."
+    },
+    "optionalFields": [
+      "id",
+      "displayName",
+      "speed",
+      "healthOfEnemy",
+      "spatialBeforePadding",
+      "splineName",
+      "powerUpPrefabName",
+      "passengerCount",
+      "trackRoadId",
+      "trackBehavior",
+      "trackInitialDirection",
+      "trackMaxAttachDistance",
+      "trackStartPointIndex",
+      "trackEndPointIndex",
+      "trackChaseDeadZone",
+      "trackPingPongDistance",
+      "trackPingPongDuration",
+      "trackBlockCheckDistance",
+      "navMeshBehaviour",
+      "navMeshPositionSpace",
+      "navMeshGameSceneLayer",
+      "navMeshEndPoint",
+      "navMeshLayer",
+      "navMeshRotateNoseToMovement",
+      "navMeshInterceptLeadSeconds",
+      "navMeshGuardRadius",
+      "spawnTeleportType",
+      "spawnTeleportDuration"
+    ],
+    "manual": {
+      "timingMode": "Manual",
+      "kmStart": "positive finite and unique within stage; legacy workflow only"
+    },
+    "spatial": {
+      "kmStart": "omit; Unity derives order estimate at validation/application",
+      "spatialBeforePadding": 0.5,
+      "insideFraction": 0.2,
+      "deepFraction": 0.4,
+      "trigger": "actual marker crossing relative to GameplayPlayerBounds; signed scroll direction"
+    },
+    "stage": {
+      "mode": "Prefer Add Waves to Existing Stage Lines / TryApplyJsonAddToStageLines when all stages have authored lines; Unity assigns and sorts by spatial placement. Supply stageIndex as required by current DTO; do not invent boundaries.",
+      "boss": "Boss is a wave within a semantic area. User requirement: boss stops scroll and KM until defeated; does not end stage. Runtime verification pending.",
+      "transition": "Spatial default requested; Clear All / Manual event optional when implemented. Not JSON fields."
+    },
+    "movement": {
+      "source": "Prefab components decide movement. All new waves use spawnType Auto.",
+      "spline": "splineName exact existing reusable prefab path; first knot translated to spawn point. No JSON-generated curves.",
+      "navModes": [
+        "FollowPlayer",
+        "InterceptPlayer",
+        "GuardArea",
+        "FollowEnemy",
+        "GoToDestination"
+      ],
+      "trackModes": [
+        "Forward",
+        "PingPong",
+        "ChasePlayer",
+        "ReverseOnBlock"
+      ],
+      "speed": "Per-wave movement speed independent from level scroll and spawn cadence."
+    },
+    "weapons": {
+      "supported": false,
+      "rule": "Current source explicitly says weapons authored on prefab; do not emit mlbPath/mllPath or invented override fields."
+    },
+    "powerups": {
+      "field": "powerUpPrefabName",
+      "rule": "Exact valid pickup name. Omitted normal wave: deterministic random valid pickup; Humanity defaults none."
+    },
+    "automation": {
+      "current": "MY_WaveManagerAutomation.TryImportAndApplyActiveSceneFile -> TryApplyJsonReplaceAll",
+      "warning": "Destructive replacement; do not use for add-to-stage-lines until Unity agent confirms equivalent non-destructive automation. Verify stage preservation."
+    },
+    "publisher": {
+      "transport": "Direct GitHub API; GitHub CLI not required",
+      "credential": "Configured authorized write credential required; never expose token.",
+      "atomic": true
+    }
+  },
+  "example": {
+    "warning": "Shape only; replace all placeholder identities with current verified live catalog values. Not import-ready.",
+    "planTitle": "Spatial wave plan",
+    "waves": [
+      {
+        "id": "wave-01",
+        "displayName": "Opening",
+        "stageIndex": 0,
+        "timingMode": "SpatialAuto",
+        "spatialEntry": "Before",
+        "spawnType": "Auto",
+        "spawnPoint": "<exact-current-stable-id-or-hierarchy-path>",
+        "enemyPrefabName": "<exact-current-spawnable-prefab-path>",
+        "splineName": "<exact-current-spline-prefab-path>",
+        "count": 5,
+        "healthOfEnemy": 5,
+        "spawn": {
+          "intervalSeconds": 0.5
+        },
+        "speed": 5
+      }
+    ]
+  }
+}
