@@ -1,57 +1,117 @@
 {
-  "version": 2,
-  "level": "EXODUS_L01_THE_LAST_SHIELD",
-  "coordinateSpace": "Layer0 local; convert world geometry using exported transform",
-  "resources": {
-    "splines": "exodus-splines.json",
-    "geometry": "../copy-ai/exodus_l01_the_last_shield/CURRENT/SPLINE_ATLAS_INDEX.json",
-    "spawnGrid": "../copy-ai/exodus_l01_the_last_shield/CURRENT/LAYER0_RELATIVE_SPAWN_GRID.svg",
-    "layer0": "../copy-ai/exodus_l01_the_last_shield/CURRENT/LAYER0_GAMEPLAY_VIEW.svg",
-    "snapshot": "../copy-ai/exodus_l01_the_last_shield/CURRENT/LAYER0_SPATIAL_SNAPSHOT.json",
-    "nav": "../copy-ai/exodus_l01_the_last_shield/CURRENT/NAV_ATLAS_INDEX.json",
-    "importContract": "../copy-ai/exodus_l01_the_last_shield/CURRENT/COPY_AI_CONTEXT.txt"
-  },
-  "movement": [
-    "Spline",
-    "CustomPath",
-    "NavMesh",
-    "PositionSpriteShapeTrack",
-    "Bounce",
-    "Boss",
-    "Stationary"
+  "version": 3,
+  "repository": "streamDragon/STARWARS_DELTA_STORYBOARDS",
+  "branch": "main",
+  "pathResolution": "All paths are repository-root relative.",
+  "status": "Post-reset migration. Current Unity source inspected; all three last observed scene exports predate the reported reset.",
+  "importContract": "designer-ai/v2/IMPORT_CONTRACT.json",
+  "levels": [
+    {
+      "id": "exodus_l01_the_last_shield",
+      "title": "EXODUS L01 — THE LAST SHIELD",
+      "reset": {
+        "reportedDeleted": 13,
+        "reportedRemaining": 0,
+        "source": "User supplied Unity agent report, 2026-11-30; not independently verified from scene files."
+      },
+      "lastObservedExport": {
+        "snapshot": "EXODUS_L01_THE_LAST_SHIELD-18edfd3fca4c",
+        "commit": "2775eeafa436b4b28d49bcefb0b22b61cf9533df",
+        "exportUtc": "2026-11-28T23:15:54Z",
+        "spawnCount": 1404,
+        "status": "PRE_RESET_HISTORICAL"
+      },
+      "current": {
+        "context": "designer-ai/copy-ai/exodus_l01_the_last_shield/CURRENT/COPY_AI_CONTEXT.txt",
+        "snapshot": "designer-ai/copy-ai/exodus_l01_the_last_shield/CURRENT/LAYER0_SPATIAL_SNAPSHOT.json",
+        "map": "designer-ai/copy-ai/exodus_l01_the_last_shield/CURRENT/LAYER0_GAMEPLAY_VIEW.svg",
+        "cleanMap": "designer-ai/copy-ai/exodus_l01_the_last_shield/CURRENT/LAYER0_CLEAN_SCHEMATIC.svg",
+        "spawnGrid": "designer-ai/copy-ai/exodus_l01_the_last_shield/CURRENT/LAYER0_RELATIVE_SPAWN_GRID.svg",
+        "splines": "designer-ai/copy-ai/exodus_l01_the_last_shield/CURRENT/SPLINE_ATLAS_INDEX.json",
+        "nav": "designer-ai/copy-ai/exodus_l01_the_last_shield/CURRENT/NAV_ATLAS_INDEX.json",
+        "splinePreview": "designer-ai/copy-ai/exodus_l01_the_last_shield/CURRENT/SPLINE_ATLAS_01.png"
+      },
+      "historicalDerived": [
+        "designer-ai/v2/exodus-spawns.json",
+        "designer-ai/v2/exodus-geometry.json",
+        "designer-ai/v2/exodus_l01_the_last_shield-compact.json"
+      ]
+    },
+    {
+      "id": "grad_33",
+      "title": "GRAD 33",
+      "reset": {
+        "reportedDeleted": 12,
+        "reportedRemaining": 0,
+        "source": "User supplied Unity agent report, 2026-11-30; not independently verified from scene files."
+      },
+      "lastObservedExport": {
+        "snapshot": "GRAD_33-8fb8855e323b",
+        "commit": "cf9460fd06d91ee9f3c7601d4c7db62848f4def9",
+        "exportUtc": "2026-11-21T13:31:34Z",
+        "spawnCount": 50,
+        "status": "PRE_RESET_HISTORICAL"
+      },
+      "current": {
+        "context": "designer-ai/copy-ai/grad_33/CURRENT/COPY_AI_CONTEXT.txt",
+        "snapshot": "designer-ai/copy-ai/grad_33/CURRENT/LAYER0_SPATIAL_SNAPSHOT.json",
+        "map": "designer-ai/copy-ai/grad_33/CURRENT/LAYER0_GAMEPLAY_VIEW.svg",
+        "cleanMap": "designer-ai/copy-ai/grad_33/CURRENT/LAYER0_CLEAN_SCHEMATIC.svg",
+        "spawnGrid": "designer-ai/copy-ai/grad_33/CURRENT/LAYER0_RELATIVE_SPAWN_GRID.svg",
+        "splines": "designer-ai/copy-ai/grad_33/CURRENT/SPLINE_ATLAS_INDEX.json",
+        "nav": "designer-ai/copy-ai/grad_33/CURRENT/NAV_ATLAS_INDEX.json",
+        "splinePreview": "designer-ai/copy-ai/grad_33/CURRENT/SPLINE_ATLAS_01.png"
+      },
+      "historicalDerived": [
+        "designer-ai/v2/grad_33-compact.json"
+      ]
+    },
+    {
+      "id": "third_level",
+      "title": "Third Level",
+      "reset": {
+        "reportedDeleted": 10,
+        "reportedRemaining": 0,
+        "source": "User supplied Unity agent report, 2026-11-30; not independently verified from scene files."
+      },
+      "lastObservedExport": {
+        "snapshot": "Third_Level-f4890f08b756",
+        "commit": "dbc9b7c3aed2e40fa5debf1fa965b4d233c40539",
+        "exportUtc": "2026-11-10T18:48:15Z",
+        "spawnCount": 48,
+        "status": "PRE_RESET_HISTORICAL"
+      },
+      "current": {
+        "context": "designer-ai/copy-ai/third_level/CURRENT/COPY_AI_CONTEXT.txt",
+        "snapshot": "designer-ai/copy-ai/third_level/CURRENT/LAYER0_SPATIAL_SNAPSHOT.json",
+        "map": "designer-ai/copy-ai/third_level/CURRENT/LAYER0_GAMEPLAY_VIEW.svg",
+        "cleanMap": "designer-ai/copy-ai/third_level/CURRENT/LAYER0_CLEAN_SCHEMATIC.svg",
+        "spawnGrid": "designer-ai/copy-ai/third_level/CURRENT/LAYER0_RELATIVE_SPAWN_GRID.svg",
+        "splines": "designer-ai/copy-ai/third_level/CURRENT/SPLINE_ATLAS_INDEX.json",
+        "nav": "designer-ai/copy-ai/third_level/CURRENT/NAV_ATLAS_INDEX.json",
+        "splinePreview": "designer-ai/copy-ai/third_level/CURRENT/SPLINE_ATLAS_01.png"
+      },
+      "historicalDerived": []
+    }
   ],
-  "navModes": [
-    "Patrol",
-    "Guard",
-    "Tracking",
-    "Waypoints"
-  ],
-  "waveFields": [
-    "prefabPath",
-    "spawnHierarchyPath",
-    "splinePath",
-    "movement",
-    "navMode",
-    "navRegion",
-    "roadId",
-    "mlbPath",
-    "mllPath",
-    "powerUpPath",
-    "count",
-    "speed",
-    "startKm"
+  "workflow": [
+    "Refresh and COPY AI in the target Unity scene; verify atomic GitHub publication.",
+    "Read this manifest, then selected level CURRENT snapshot and context. Check snapshot ID and export freshness; old baseline IDs are historical.",
+    "Read current spawnable prefab catalog, stable spawn IDs or exact hierarchy paths, stage end lines, actual spline shapes and roads.",
+    "Plan spatial waves; use timingMode SpatialAuto, spatialEntry Before/Edge/Inside/Deep and spawnType Auto. Use per-wave speed. Do not author new weapons fields.",
+    "Generate overlays with selected existing markers and translated spline geometry. Label preview and never infer collision clearance.",
+    "Only produce import-ready proposals from fresh validated data. Use Add Waves to Existing Stage Lines where available; automation currently Replace All and needs Unity-side stage-preservation verification."
   ],
   "rules": [
-    "Read actual asset indexes before selecting assets",
-    "Never invent prefab paths or spawn IDs",
-    "Display only selected spawn points",
-    "Show future paths outside active bounds",
-    "MLB and MLL independent; icons missile and laser",
-    "Legacy Chase not offered",
-    "Weapon overrides and new nav modes require Unity-side verification before import"
+    "No reuse of pre-reset waves or generated anchors unless confirmed in a new export.",
+    "SP### is visual label, not canonical spawnPoint.",
+    "Stages are semantic designer-authored areas; do not split on bosses. Boss stops progression until defeated per user requirement; runtime verification pending.",
+    "Sort by spatial trigger position, not guessed elapsed seconds. Do not invent stage lines.",
+    "Keep legacy exports available for historical inspection but out of default planning.",
+    "Do not expose credentials."
   ],
-  "status": {
-    "weaponCatalog": "pending Unity export",
-    "import": "proposal only until Unity validation"
+  "tester": {
+    "reportedWaveCount": 0,
+    "reportedBy": "Unity agent report supplied by user; no Tester COPY AI verified."
   }
 }
