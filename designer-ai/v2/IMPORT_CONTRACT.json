@@ -1,6 +1,6 @@
 {
-  "version": "spatial-2026-11-30-r2",
-  "status": "Inspected updated Unity source on 2026-11-30; prior clean compilation succeeded; latest edits and runtime acceptance pending.",
+  "version": "spatial-only-20261130",
+  "status": "Unity WavesManager EditMode: 19/19 passed. New unified COPY AI exporter and manifest source integrated; native compile and fresh publication pending. No live end-to-end claim.",
   "sourceFiles": [
     "MY_WavePlanData.cs",
     "MY_WavePlanAiPromptBuilder.cs",
@@ -72,8 +72,8 @@
     },
     "stage": {
       "mode": "All stages require designer-authored End Lines. stageIndex optional derived hint; omit in new JSON. Both TryApplyJsonAddToStageLines and TryApplyJsonReplaceAll calculate stage and sort. Maximum 40 waves per stage.",
-      "boss": "Boss is a wave within a semantic area. User requirement: boss stops scroll and KM until defeated; does not end stage. Runtime verification pending.",
-      "transition": "Spatial default requested; Clear All / Manual event optional when implemented. Not JSON fields."
+      "boss": "Boss blocks spatial progression until authoritative death, not end of Stage. Semantic state fixture passed; real PlayMode encounter still pending.",
+      "transition": "Only designer-authored spatial End Lines control normal stage progression."
     },
     "movement": {
       "source": "Prefab components decide movement. All new waves use spawnType Auto.",
@@ -107,35 +107,15 @@
       "warning": "Replacement removes existing waves. Verify current scene, stage layout and runtime acceptance before Apply."
     },
     "publisher": {
-      "status": "Source verified on 2026-11-30; actual publish from Devora's workstation not tested.",
-      "transport": "Current PutFilesAtomically invokes PutFilesAtomicallyWithLocalGit and git.exe; direct REST implementation exists but is not the active atomic transport.",
+      "status": "Current Unity source uses the existing direct atomic REST transport. Unified capture manifest now binds snapshot, prompt, Spline/NAV indexes and file hashes; native publication pending.",
+      "transport": "PutFilesAtomicallyWithApi",
       "githubCliRequired": false,
-      "gitExecutableRequired": true,
-      "credential": "Own GitHub account with repository write access. Use Unity GitHub Connection Settings > SAVE AND CONNECT (NO CLI) with a locally stored protected token. Never share token with ChatGPT.",
-      "preflight": "CHECK CONNECTION validates repository push permission, not local git.exe availability or a completed publish.",
-      "success": "COPY AI must confirm atomic push, verify remote branch commit, and provide new capture link. Verify CURRENT and capture snapshot match.",
-      "recommendedChange": "Wave publisher should use tested atomic REST transport when local git is unavailable, with path validation, tree batching, non-force ref update, commit verification and no hidden install; not implemented or runtime-tested.",
-      "atomic": true,
-      "migration": {
-        "status": "Implemented in local DELTA workspace; Plastic check-in and live Unity acceptance pending.",
-        "scope": "Wave COPY AI only. MY_WaveAiTempGitHubPublisher calls the direct REST transport; other Designer AI publishing flows remain unchanged.",
-        "localGitRequiredAfterMigration": false,
-        "githubCliRequiredAfterMigration": false,
-        "verification": {
-          "isolatedApiTestsPassed": 11,
-          "fullEditorCsharpCompile": {
-            "exitCode": 0,
-            "errors": 0,
-            "warnings": 35,
-            "changedFilesWarnings": 0,
-            "sourceFiles": 825,
-            "references": 559
-          },
-          "liveUnity": "Blocked before compilation by missing valid Unity Editor license.",
-          "liveGitHubPublish": "Not tested; no local authorized credential configured."
-        },
-        "plastic": "Normal non-forced update exited 0 and reported cs:10404 up to date, but the incomplete Incoming Changes marker remained and scoped check-in still failed. Not checked in."
-      }
+      "gitExecutableRequired": false,
+      "credential": "Own authorized repository account; do not expose tokens.",
+      "manifest": "LAYER0_COPY_AI_MANIFEST.json",
+      "waveContract": "spatial-only-20261130",
+      "success": "Atomic MAIN commit containing identical STACK and CURRENT package; verify immutable capture files, SHA-256, snapshot IDs and valid stage layout. No legacy fallback.",
+      "atomic": true
     }
   },
   "example": {
