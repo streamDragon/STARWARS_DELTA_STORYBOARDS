@@ -107,8 +107,14 @@
       "warning": "Replacement removes existing waves. Verify current scene, stage layout and runtime acceptance before Apply."
     },
     "publisher": {
-      "transport": "Direct GitHub API; GitHub CLI not required",
-      "credential": "Configured authorized write credential required; never expose token.",
+      "status": "Source verified on 2026-11-30; actual publish from Devora's workstation not tested.",
+      "transport": "Current PutFilesAtomically invokes PutFilesAtomicallyWithLocalGit and git.exe; direct REST implementation exists but is not the active atomic transport.",
+      "githubCliRequired": false,
+      "gitExecutableRequired": true,
+      "credential": "Own GitHub account with repository write access. Use Unity GitHub Connection Settings > SAVE AND CONNECT (NO CLI) with a locally stored protected token. Never share token with ChatGPT.",
+      "preflight": "CHECK CONNECTION validates repository push permission, not local git.exe availability or a completed publish.",
+      "success": "COPY AI must confirm atomic push, verify remote branch commit, and provide new capture link. Verify CURRENT and capture snapshot match.",
+      "recommendedChange": "Wave publisher should use tested atomic REST transport when local git is unavailable, with path validation, tree batching, non-force ref update, commit verification and no hidden install; not implemented or runtime-tested.",
       "atomic": true
     }
   },
