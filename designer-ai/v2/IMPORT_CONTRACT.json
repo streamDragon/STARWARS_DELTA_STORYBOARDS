@@ -115,7 +115,27 @@
       "preflight": "CHECK CONNECTION validates repository push permission, not local git.exe availability or a completed publish.",
       "success": "COPY AI must confirm atomic push, verify remote branch commit, and provide new capture link. Verify CURRENT and capture snapshot match.",
       "recommendedChange": "Wave publisher should use tested atomic REST transport when local git is unavailable, with path validation, tree batching, non-force ref update, commit verification and no hidden install; not implemented or runtime-tested.",
-      "atomic": true
+      "atomic": true,
+      "migration": {
+        "status": "Implemented in local DELTA workspace; Plastic check-in and live Unity acceptance pending.",
+        "scope": "Wave COPY AI only. MY_WaveAiTempGitHubPublisher calls the direct REST transport; other Designer AI publishing flows remain unchanged.",
+        "localGitRequiredAfterMigration": false,
+        "githubCliRequiredAfterMigration": false,
+        "verification": {
+          "isolatedApiTestsPassed": 11,
+          "fullEditorCsharpCompile": {
+            "exitCode": 0,
+            "errors": 0,
+            "warnings": 35,
+            "changedFilesWarnings": 0,
+            "sourceFiles": 825,
+            "references": 559
+          },
+          "liveUnity": "Blocked before compilation by missing valid Unity Editor license.",
+          "liveGitHubPublish": "Not tested; no local authorized credential configured."
+        },
+        "plastic": "Check-in attempted; incomplete Incoming Changes operation blocks it. Standard non-forced update resumed."
+      }
     }
   },
   "example": {
