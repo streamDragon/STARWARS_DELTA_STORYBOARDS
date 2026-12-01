@@ -68,3 +68,7 @@ test('corrupted declared optional map is rejected',async()=>assert.rejects(fixtu
 test('missing declared optional map is rejected',async()=>assert.rejects(fixture(()=>{},(f,m)=>{declareOptional(f,m);f.delete(capture+'/'+optional)}),/HTTP 404/));
 test('interrupted upload missing required map is rejected',async()=>assert.rejects(fixture(()=>{},f=>f.delete(capture+'/LAYER0_GAMEPLAY_VIEW.svg')),/HTTP 404/));
 test('duplicated manifest file entry is rejected',async()=>assert.rejects(fixture(()=>{},(f,m)=>m.files.push({...m.files[0]})),/Invalid manifest file entry/));
+
+test('Unity mixed-case timestamp ID maps to canonical lowercase STACK directory',async()=>assert.equal((await fixture(()=>{},(f,m)=>m.captureId='CAPTURE_TEST')).ready,true));
+test('mixed-case noncanonical STACK directory is rejected',async()=>assert.rejects(fixture(()=>{},(f,m)=>{m.captureId='CAPTURE_TEST';m.capturePath=base+'STACK/CAPTURE_TEST'}),/Invalid or retired/));
+test('invalid traversal capture ID is rejected before any path read',async()=>assert.rejects(fixture(()=>{},(f,m)=>{m.captureId='../capture_test';m.capturePath=base+'STACK/../capture_test'}),/Invalid or retired/));
