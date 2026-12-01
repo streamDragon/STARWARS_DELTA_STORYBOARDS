@@ -41,6 +41,17 @@ window.DeltaWaveCapture = (() => {
        snapshot.stageLayoutReady!==m.stageLayoutReady||snapshot.sceneName!==m.sceneName||
        !context.includes("- snapshotId: "+m.snapshotId)||!context.includes("Wave contract: "+contract)||
        !map.includes(m.snapshotId)) throw Error("Capture identity mismatch");
+    // A valid hash is not enough: reject retired grid identities even if an
+    // older exporter accidentally packages them with the current contract.
+    if(!Array.isArray(snapshot.spawnPoints)) throw Error("Missing Layer0 spawn catalog");
+    for(const point of snapshot.spawnPoints){
+      if(!point || typeof point.hierarchyPath!=="string" || !point.hierarchyPath.trim())
+        throw Error("Invalid Layer0 spawn catalog entry");
+      const parts=point.hierarchyPath.split(/[\\/]/).filter(Boolean);
+      if(parts.some(p=>/^SPAWN_GRID_8X6$/i.test(p)) ||
+         /^SPAWN_R0[1-6]_C0[1-8]$/i.test(parts[parts.length-1]||""))
+        throw Error("Retired 8x6 spawn point in capture: "+point.hierarchyPath);
+    }
     const ready=m.stageLayoutReady===true&&Array.isArray(snapshot.stageLines)&&snapshot.stageLines.length>0&&
       snapshot.stageLines.every(s=>s.hasEndLine===true&&Number.isFinite(s.endLocalX));
     return {manifest:m,snapshot,splines,nav,context,sources,ready};
