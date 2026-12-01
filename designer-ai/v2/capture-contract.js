@@ -14,7 +14,8 @@ window.DeltaWaveCapture = (() => {
     const m=await (await response(root,base+manifestName)).json();
     const prefix="designer-ai/copy-ai/"+level.id+"/STACK/";
     if(m.waveContract!==contract || !m.snapshotId || !m.captureId ||
-       m.capturePath!==prefix+m.captureId || !/^[a-z0-9_-]+$/i.test(m.captureId) ||
+       typeof m.captureId!=="string" || !/^[a-z0-9_-]+$/i.test(m.captureId) ||
+       m.capturePath!==prefix+m.captureId.toLowerCase() ||
        !Array.isArray(m.files)) throw Error("Invalid or retired COPY AI manifest");
     const entries=new Map();
     for(const file of m.files){
