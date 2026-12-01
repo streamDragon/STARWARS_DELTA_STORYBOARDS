@@ -1,4 +1,4 @@
-name: Prune QA not in Workbench
+name: Prune retired film QA
 on:
   workflow_dispatch:
   schedule:
@@ -17,7 +17,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Clean untracked film QA and old level QA
+      - name: Clean untracked film QA only
         run: node tools/prune-workbench-qa.mjs --apply
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

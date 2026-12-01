@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="מרכז עבודה ברור לסרטים ב־STARWARS_DELTA: צפייה, מצב בנייה, בדיקות והמשך עבודה.">
 <title>מרכז הסרטים · STARWARS_DELTA</title>
-<script>(function(){const p=new URLSearchParams(location.search);if(p.get("kind")==="level"&&p.get("technical")!=="1"){const u=new URL("level-studio.html",location.href);["id","scene","tab"].forEach(k=>{if(p.has(k))u.searchParams.set(k,p.get(k));});location.replace(u.href);}})();</script>
+<script>(function(){const p=new URLSearchParams(location.search);if(p.get("kind")==="level"){const u=new URL("devora.html",location.href);const id=p.get("level");if(id)u.searchParams.set("level",id);location.replace(u.href);}})();</script>
 <link rel="stylesheet" href="assets/film-workbench-v2.css?v=20261025-native-review-1">
 <script defer src="assets/film-workbench-v2.js?v=20261025-artpack-review-2"></script>
 </head>
