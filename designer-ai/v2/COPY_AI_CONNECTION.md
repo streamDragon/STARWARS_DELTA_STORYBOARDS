@@ -9,6 +9,15 @@ Updated 2026-12-01 after inspecting the current DELTA wave publisher. The wave-s
 5. Open the intended scene, Refresh, then COPY AI. Require a successful atomic publish and a new capture URL. A successful connection check alone does not prove publication.
 6. Open Devora or the Spatial Wave Lab. The shared verifier requires the current contract, matching immutable capture identities and file hashes. It rejects retired 8×6 spawn paths even if their hashes match. Without a verified capture, no wave plan can be created; without valid designer-authored Stage End Lines, the verified capture is read-only.
 
+## From the website back to Unity
+
+1. Open the Spatial Wave Lab from Devora, select a verified authoring-ready level, and choose spawn points and prefabs from the loaded capture. Add the waves to the draft.
+2. Select **ייצוא ל־Reverse (JSON)**. This exports the canonical `planTitle` and `waves` fields, rather than the planning-only `draftWaves`. The button is disabled for empty drafts or read-only captures and rechecks the immutable capture identity before exporting.
+3. Open the same saved scene in Unity. In **Reverse Wave Authoring**, load the downloaded `*-reverse-wave-plan.json`, validate and preview automatic Stage assignment. Choose **Add Waves** to preserve existing waves. Replace Waves is an explicit destructive alternative and is not required for ordinary additions.
+4. Verify the saved scene and run the intended PlayMode checks. Refresh and COPY AI again after approved changes to publish the new scene context.
+
+Reading public captures and exporting a plan in the browser do not require a token. The one personal repository credential belongs in Unity's masked GitHub connection settings for publication, never in the browser's JSON or a conversation. A verified browser export is not a substitute for Unity validation, application and runtime testing.
+
 ## Developer acceptance
 `MY_WaveAiTempGitHubPublisher.PublishCanonicalCurrent` calls `ValidateAndWriteManifest`, `BuildCanonicalFileMap`, then `MY_DesignerAiGitHubClient.PutFilesAtomicallyWithApi`. The existing API implementation verifies its publish transaction. CURRENT locates the immutable STACK package, with matching snapshot ID, wave-plan hash and per-file SHA-256. Preserve unrelated repository content and do not force a ref update.
 
