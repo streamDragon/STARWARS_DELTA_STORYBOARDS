@@ -31,3 +31,9 @@ Stage end lines are authored in Layer0-local X. The browser draws them in world 
 
 ## SpriteShape attachment preflight
 For explicit captured road selections, the browser estimates nearest XY distance to the sampled road polyline. The current native default `trackMaxAttachDistance` is 12 world units. The planner can filter to nearby captured Spawn points and rejects explicit-road drafts outside that planning distance. This is intentionally conservative, not proof of native attachment, movement, collision clearance or arrival. For custom distances or native route constraints, author and validate in Unity. The default is not a new importer field or movement override.
+
+## Verified native round-trip and runtime scope
+
+On 2026-12-01, six website-derived wave entries (Spline, NAV GuardArea, SpriteShapeTrack robot, Humanity track, Bouncy and BossAnchor) passed native Reverse validation. An isolated copy of the saved Third_Level was used to verify Add Waves, scene save and reload: 8 existing + 6 new = 14 waves, original wave identities and Stage End Lines preserved, correct sorted order. The original scenes were unchanged and the temporary test copy was removed. A separate PlayMode smoke of the original Third_Level confirmed natural spawning, actual Spline/NAV/track movement, automatic Stage transition and a boss holding progression at KM 83.46. Boss defeat/release, full Humanity rescue gameplay and four local players were not covered by that smoke.
+
+The public browser supports NAV GoToDestination with an explicit existing Layer0 destination. Its preview line is a planning direction, not a calculated NavMesh path. Unity must validate the destination and physical navigation. All new plans use Auto and exact existing identities; do not use legacy movement names as overrides. Development-side regression receipts and local Unity changes must not be confused with a published Plastic revision or complete gameplay acceptance.
