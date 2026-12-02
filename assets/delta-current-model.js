@@ -69,6 +69,31 @@ function stageWorldLines(s){
  if(points.some(p=>Math.abs(p.worldPosition.x-p.localPosition.x-o.x)>0.001||Math.abs(p.worldPosition.y-p.localPosition.y-o.y)>0.001))return null;
  return (s.stageLines||[]).filter(l=>l?.hasEndLine===true&&Number.isFinite(l.endLocalX)).map(l=>({...l,worldX:o.x+l.endLocalX}));
 }
+// Planning-only nearest distance to the captured polyline; Unity's native route binding is authoritative.
+const defaultTrackAttachDistance=12;
+function roadDistance(p,road){
+ const q=road?.sampledWorldPoints;
+ if(!pos(p)||!Array.isArray(q)||q.length<2||q.some(x=>!pos(x)))return null;
+ let min=Infinity;
+ const count=road.openEnded===false?q.length:q.length-1;
+ for(let i=0;i<count;i++){
+  const a=q[i],b=q[(i+1)%q.length],dx=b.x-a.x,dy=b.y-a.y,den=dx*dx+dy*dy;
+  const t=den?Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/den)):0;
+  min=Math.min(min,Math.hypot(p.x-a.x-t*dx,p.y-a.y-t*dy));
+ }
+ return Number.isFinite(min)?min:null;
+}
+function trackPreview(spawn,road){
+ if(road?.isRobotRoad!==true)return {ok:false,distance:null,limit:defaultTrackAttachDistance};
+ const distance=roadDistance(spawn?.worldPosition,road);
+ return {ok:distance!==null&&distance<=defaultTrackAttachDistance+1e-6,distance,limit:defaultTrackAttachDistance};
+}
+function validateTrackPreview(spawn,road){
+ const result=trackPreview(spawn,road);
+ if(result.distance===null)throw Error('אין מסלול SpriteShape מדוגם ומאומת לנקודה הנבחרת');
+ if(!result.ok)throw Error('נקודת Spawn מרוחקת מהמסילה בכ־'+result.distance.toFixed(1)+' יחידות (ברירת המחדל: '+result.limit+'). בחרו נקודה קרובה יותר או הגדירו במפורש ב־Unity.');
+ return result;
+}
 function activeEffects(s){
  return (s.otherRenderers||[]).filter(r=>r?.active===true&&r.enabled===true&&r.rendererType==='ParticleSystemRenderer'&&typeof r.hierarchyPath==='string'&&r.hierarchyPath.startsWith(s.layer0Path+'/'));
 }
@@ -94,5 +119,5 @@ function catalog(bundle){
 }
 function filtered(rows,kind,q){const tokens=String(q||'').toLowerCase().trim().split(/\s+/).filter(Boolean);return rows.filter(x=>(!kind||kind==='all'||x.kind===kind)&&tokens.every(t=>(x.label+' '+x.path+' '+x.detail).toLowerCase().includes(t)));}
 function prompt(level,bundle){if(!bundle?.ready)throw Error('Stage End Lines required');const base='https://raw.githubusercontent.com/streamDragon/STARWARS_DELTA_STORYBOARDS/main/';return ['STARWARS_DELTA — '+level.title,'Verified snapshot: '+bundle.manifest.snapshotId,'Use only the exact immutable STACK capture below. Do not use old catalogs or invent paths.','Read '+base+'designer-ai/v2/IMPORT_CONTRACT.json',...Object.entries(bundle.sources).filter(([k])=>k!=='manifest').map(([k,p])=>k+': '+base+p),'Use SpatialAuto, Auto, exact active Layer0 spawnPoint, prefab-derived movement, real splines and existing Stage End Lines. Omit stageIndex and kmStart; Unity assigns and sorts. Validate in Unity before import.','For Humanity use only the separately identified component-derived catalog; choose the prefab-authored movement route and explicit passengerCount. Do not treat a rescue vehicle as an enemy or claim rescue runtime acceptance.'].join('\n');}
-return {contract,categories,validateLevels,manifestInfo,parseWaveCatalog,humanityFields,activeSpawns,stageWorldLines,activeEffects,filterSpawns,catalog,filtered,prompt,leaf};
+return {contract,categories,validateLevels,manifestInfo,parseWaveCatalog,humanityFields,activeSpawns,stageWorldLines,roadDistance,trackPreview,validateTrackPreview,defaultTrackAttachDistance,activeEffects,filterSpawns,catalog,filtered,prompt,leaf};
 });

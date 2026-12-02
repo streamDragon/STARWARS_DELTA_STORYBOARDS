@@ -28,3 +28,6 @@ The verified component-derived Humanity catalog is separate from enemies. Browse
 
 ## Current spatial preview and effects
 Stage end lines are authored in Layer0-local X. The browser draws them in world coordinates only when the captured Layer0 hierarchy and non-collinear active marker pairs verify the same planar translation. Otherwise it shows local values without drawing guessed geometry. Selected roads and draft tracks use the exact sampled SpriteShape paths. Spawn search uses existing identities and preserves the selected marker. The effects catalog shows active/enabled ParticleSystemRenderer scene instances from the verified snapshot; it is not a full effect-prefab library or proof of particle playback.
+
+## SpriteShape attachment preflight
+For explicit captured road selections, the browser estimates nearest XY distance to the sampled road polyline. The current native default `trackMaxAttachDistance` is 12 world units. The planner can filter to nearby captured Spawn points and rejects explicit-road drafts outside that planning distance. This is intentionally conservative, not proof of native attachment, movement, collision clearance or arrival. For custom distances or native route constraints, author and validate in Unity. The default is not a new importer field or movement override.
