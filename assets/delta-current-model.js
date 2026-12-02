@@ -1,7 +1,7 @@
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.DeltaCurrentModel=api;})(typeof globalThis!=='undefined'?globalThis:this,function(){
 'use strict';
 const contract='spatial-only-20261130';
-const categories={enemy:'אויבים / חלליות / בוסים',powerup:'PowerUps',spline:'Splines',nav:'NAV / רכיבים',sprite:'אמנות Layer0',road:'מסילות',spawn:'נקודות Spawn'};
+const categories={enemy:'אויבים / חלליות / בוסים',humanity:'Humanity · רכבי חילוץ',powerup:'PowerUps',spline:'Splines',nav:'NAV / רכיבים',sprite:'אמנות Layer0',road:'מסילות',spawn:'נקודות Spawn'};
 const leaf=x=>String(x||'').split('/').pop().replace(/\.(prefab|png|asset|jpg)$/i,'');
 const asset=p=>typeof p==='string'&&p.startsWith('Assets/')&&!p.includes('..')&&!/[\r\n]/.test(p);
 function validateLevels(config){
@@ -17,20 +17,43 @@ function manifestInfo(level,m){
 }
 function section(text,heading){const lines=String(text).split(/\r?\n/),i=lines.findIndex(x=>x.startsWith(heading));if(i<0)return [];const out=[];for(let k=i+1;k<lines.length;k++){const l=lines[k].trim();if(!l.startsWith('- '))break;out.push(l);}return out;}
 function parseWaveCatalog(text){
- const rows=new Map();for(const line of String(text).split(/\r?\n/)){
+ const rows=new Map(),humanity=new Map();for(const line of String(text).split(/\r?\n/)){
   if(!/^- path="/.test(line)||!/\bspawnable=true\b/i.test(line)||/\btemplateOnly=true\b/i.test(line))continue;
   const p=line.match(/^- path="([^"]+\.prefab)"/i)?.[1];if(!asset(p))continue;
-  rows.set(p,{path:p,family:line.match(/(?:movementFamily|movementMode|classification)=([^;]+)/)?.[1]||'Prefab',modes:line.match(/supportedSpawnTypes=\[([^\]]*)\]/)?.[1]||''});
+  const classification=line.match(/(?:^|;\s*)classification=([^;]+)/)?.[1]?.trim();
+  if(classification==='HUMANITY'){
+   const mode=line.match(/(?:^|;\s*)movementMode=([^;]*)/)?.[1]?.trim()||'';
+   const passengerCount=Number(line.match(/(?:^|;\s*)passengerCount=(\d+)/)?.[1]??0);
+   const speed=Number(line.match(/(?:^|;\s*)speed=([0-9.]+)/)?.[1]??0);
+   const previous=humanity.get(p);
+   if(!previous||mode)humanity.set(p,{path:p,family:'HUMANITY',modes:mode,movementMode:mode,passengerCount,speed});
+   rows.delete(p);continue;
+  }
+  if(humanity.has(p))continue;
+  rows.set(p,{path:p,family:classification||line.match(/(?:movementFamily|movementMode)=([^;]+)/)?.[1]||'Prefab',modes:line.match(/supportedSpawnTypes=\[([^\]]*)\]/)?.[1]||''});
  }
  for(const [heading,family] of [['BOSS CATALOG','Boss'],['NAV ENEMY CATALOG','NavMesh']]){
   for(const line of section(text,heading)){
-   const p=line.match(/^- "([^"]+\.prefab)"\s*$/i)?.[1];if(!asset(p))continue;
+   const p=line.match(/^- "([^"]+\.prefab)"\s*$/i)?.[1];if(!asset(p)||humanity.has(p))continue;
    if(family==='Boss'&&!rows.has(p))rows.set(p,{path:p,family,modes:family});
    if(family==='NavMesh'){const old=rows.get(p);rows.set(p,{path:p,family,modes:old?.modes?.includes('NavMesh')?old.modes:'NavMesh'});}
   }
  }
  const pickups=[...new Set(section(text,'VALID POWER-UP CATALOG').map(l=>l.match(/^- id="[^"]+"; prefab="([^"]+)"/)?.[1]).filter(p=>typeof p==='string'&&p.trim()&&!/[\r\n]/.test(p)))].sort();
- return {enemies:[...rows.values()].sort((a,b)=>leaf(a.path).localeCompare(leaf(b.path))),pickups};
+ return {enemies:[...rows.values()].sort((a,b)=>leaf(a.path).localeCompare(leaf(b.path))),humanity:[...humanity.values()].sort((a,b)=>leaf(a.path).localeCompare(leaf(b.path))),pickups};
+}
+function humanityFields(vehicle,{passengerCount,splinePath,roadId,splines=[],roads=[]}={}){
+ if(vehicle?.family!=='HUMANITY')throw Error('Not a verified Humanity vehicle');
+ if(!Number.isSafeInteger(passengerCount)||passengerCount<1)throw Error('יש להזין מספר נוסעים חיובי');
+ if(vehicle.movementMode==='Spline'){
+  if(!splinePath||!splines.some(s=>s.path===splinePath))throw Error('לרכב הזה נדרש Spline קיים מהקטלוג');
+  return {passengerCount,splineName:splinePath};
+ }
+ if(vehicle.movementMode==='SpriteShapeTrack'){
+  if(!roadId||!roads.some(r=>r.isRobotRoad===true&&r.id===roadId))throw Error('לרכב הזה נדרשת מסילת SpriteShape קיימת; יש לאמת חיבור ונקודת הגעה ב־Unity');
+  return {passengerCount,trackRoadId:roadId};
+ }
+ throw Error('מצב התנועה של רכב החילוץ לא נתמך בייצוא הנוכחי');
 }
 const pos=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y);
 function activeSpawns(s){return (s.spawnPoints||[]).filter(p=>p&&p.activeInHierarchy===true&&!p.groupSelection&&typeof p.hierarchyPath==='string'&&p.hierarchyPath.startsWith(s.layer0Path+'/')&&pos(p.worldPosition));}
@@ -38,6 +61,7 @@ function catalog(bundle){
  const {snapshot:s,splines,nav,context}=bundle,c=parseWaveCatalog(context),rows=[];
  const add=(kind,path,label,detail='',preview='')=>{if(typeof path==='string'&&path.trim())rows.push({kind,path,label:label||leaf(path),detail,preview});};
  c.enemies.forEach(x=>add('enemy',x.path,leaf(x.path),x.family+' · '+x.modes));
+ c.humanity.forEach(x=>add('humanity',x.path,leaf(x.path),'Humanity · '+(x.movementMode||'Movement unknown')+' · '+x.passengerCount+' prefab passengers · '+x.speed+' speed'));
  c.pickups.forEach(p=>add('powerup',p,leaf(p)));
  (splines.items||[]).filter(x=>asset(x.path)).forEach(x=>add('spline',x.path,x.displayName||leaf(x.path),[x.id,x.direction].filter(Boolean).join(' · ')));
  (nav.items||[]).filter(x=>asset(x.prefabPath)).forEach(x=>add('nav',x.prefabPath,leaf(x.prefabPath),[x.id,...(Array.isArray(x.components)?x.components:[])].filter(Boolean).join(' · '),typeof x.previewFile==='string'&&/^NAV_ATLAS_N[0-9]+\.svg$/.test(x.previewFile)?x.previewFile:''));
@@ -48,6 +72,6 @@ function catalog(bundle){
  const seen=new Set();return rows.filter(x=>{const k=x.kind+'\0'+x.path;if(seen.has(k))return false;seen.add(k);return true;});
 }
 function filtered(rows,kind,q){const tokens=String(q||'').toLowerCase().trim().split(/\s+/).filter(Boolean);return rows.filter(x=>(!kind||kind==='all'||x.kind===kind)&&tokens.every(t=>(x.label+' '+x.path+' '+x.detail).toLowerCase().includes(t)));}
-function prompt(level,bundle){if(!bundle?.ready)throw Error('Stage End Lines required');const base='https://raw.githubusercontent.com/streamDragon/STARWARS_DELTA_STORYBOARDS/main/';return ['STARWARS_DELTA — '+level.title,'Verified snapshot: '+bundle.manifest.snapshotId,'Use only the exact immutable STACK capture below. Do not use old catalogs or invent paths.','Read '+base+'designer-ai/v2/IMPORT_CONTRACT.json',...Object.entries(bundle.sources).filter(([k])=>k!=='manifest').map(([k,p])=>k+': '+base+p),'Use SpatialAuto, Auto, exact active Layer0 spawnPoint, prefab-derived movement, real splines and existing Stage End Lines. Omit stageIndex and kmStart; Unity assigns and sorts. Validate in Unity before import.'].join('\n');}
-return {contract,categories,validateLevels,manifestInfo,parseWaveCatalog,activeSpawns,catalog,filtered,prompt,leaf};
+function prompt(level,bundle){if(!bundle?.ready)throw Error('Stage End Lines required');const base='https://raw.githubusercontent.com/streamDragon/STARWARS_DELTA_STORYBOARDS/main/';return ['STARWARS_DELTA — '+level.title,'Verified snapshot: '+bundle.manifest.snapshotId,'Use only the exact immutable STACK capture below. Do not use old catalogs or invent paths.','Read '+base+'designer-ai/v2/IMPORT_CONTRACT.json',...Object.entries(bundle.sources).filter(([k])=>k!=='manifest').map(([k,p])=>k+': '+base+p),'Use SpatialAuto, Auto, exact active Layer0 spawnPoint, prefab-derived movement, real splines and existing Stage End Lines. Omit stageIndex and kmStart; Unity assigns and sorts. Validate in Unity before import.','For Humanity use only the separately identified component-derived catalog; choose the prefab-authored movement route and explicit passengerCount. Do not treat a rescue vehicle as an enemy or claim rescue runtime acceptance.'].join('\n');}
+return {contract,categories,validateLevels,manifestInfo,parseWaveCatalog,humanityFields,activeSpawns,catalog,filtered,prompt,leaf};
 });
