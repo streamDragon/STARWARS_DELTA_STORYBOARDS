@@ -1,5 +1,14 @@
 # STARWARS_DELTA Project Instructions
 
+## DELTA gameplay: one current source
+
+- Start at [DELTA CURRENT](https://streamdragon.github.io/STARWARS_DELTA_STORYBOARDS/devora.html) and [AI_START.json](designer-ai/v2/AI_START.json).
+- Read the level's CURRENT manifest, then its verified immutable STACK package. Do not use the older cinematic `designer-ai/current.json` or `designer-ai/open-current/` for gameplay waves, VFX, ships or movement.
+- The cinematic data and film Workbench belong to the separate film workflow. A historic film catalog is not a current gameplay catalog.
+- Use [IMPORT_CONTRACT.json](designer-ai/v2/IMPORT_CONTRACT.json) and actual captured prefab, road, spline and spawn identities. The public planner does not prove native import or Play Mode.
+- Check the repository's read-only `Verify DELTA CURRENT` workflow after publication; it validates the browser regression suite and every declared CURRENT/STACK file. A read-only capture may be structurally valid, so report planning readiness separately from file integrity and native acceptance.
+- Main only; do not recreate retired level data as active sources.
+
 ## Supervisor activation
 
 When the user says **"תהיה מפקח"**, **"תעשה פיקוח"**, or asks this agent to supervise the project:

@@ -1,0 +1,53 @@
+name: Verify DELTA CURRENT
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'devora.html'
+      - 'index.html'
+      - 'catalog.html'
+      - 'archive.html'
+      - 'level-studio.html'
+      - 'gradius-source-map.html'
+      - 'level-qa.html'
+      - 'level-qa/**'
+      - 'workbench.html'
+      - 'workbench/index.json'
+      - 'assets/delta-current*'
+      - 'assets/devora-current-bundle.test.js'
+      - 'designer-ai/v2/**'
+      - 'designer-ai/copy-ai/**'
+      - 'tools/verify-delta-current.cjs'
+      - 'tools/portal-ui.test.mjs'
+      - 'tools/prune-workbench-qa.mjs'
+      - 'tests/**'
+      - '.github/workflows/verify-delta-current.yml'
+permissions:
+  contents: read
+concurrency:
+  group: delta-current-verification
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            assets
+            designer-ai/v2
+            designer-ai/copy-ai
+            level-qa
+            workbench
+            tools
+            tests
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Portal regression tests
+        run: node --test assets/devora-current-bundle.test.js tools/portal-ui.test.mjs tests/wave-capture-contract.test.cjs tests/delta-current-cleanup.test.cjs
+      - name: Verify current native captures and immutable copies
+        run: node tools/verify-delta-current.cjs
