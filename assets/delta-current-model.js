@@ -1,7 +1,7 @@
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.DeltaCurrentModel=api;})(typeof globalThis!=='undefined'?globalThis:this,function(){
 'use strict';
 const contract='spatial-only-20261130';
-const categories={enemy:'אויבים / חלליות / בוסים',humanity:'Humanity · רכבי חילוץ',powerup:'PowerUps',spline:'Splines',nav:'NAV / רכיבים',sprite:'אמנות Layer0',road:'מסילות',spawn:'נקודות Spawn'};
+const categories={enemy:'אויבים / חלליות / בוסים',humanity:'Humanity · רכבי חילוץ',powerup:'PowerUps',spline:'Splines',nav:'NAV / רכיבים',sprite:'אמנות Layer0',effect:'אפקטים פעילים · מופעים ברמה',road:'מסילות',spawn:'נקודות Spawn'};
 const leaf=x=>String(x||'').split('/').pop().replace(/\.(prefab|png|asset|jpg)$/i,'');
 const asset=p=>typeof p==='string'&&p.startsWith('Assets/')&&!p.includes('..')&&!/[\r\n]/.test(p);
 function validateLevels(config){
@@ -57,6 +57,25 @@ function humanityFields(vehicle,{passengerCount,splinePath,roadId,splines=[],roa
 }
 const pos=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y);
 function activeSpawns(s){return (s.spawnPoints||[]).filter(p=>p&&p.activeInHierarchy===true&&!p.groupSelection&&typeof p.hierarchyPath==='string'&&p.hierarchyPath.startsWith(s.layer0Path+'/')&&pos(p.worldPosition));}
+// Draw Stage End Lines only where the captured Layer0 basis proves an XY translation.
+function stageWorldLines(s){
+ const root=(s.hierarchy||[]).find(n=>n.hierarchyPath===s.layer0Path);
+ if(!root||!pos(root.worldPosition)||!Number.isFinite(root.worldRotationZ)||Math.abs(root.worldRotationZ%360)>0.001||!pos(root.localScale)||Math.abs(root.localScale.x-1)>0.001||Math.abs(root.localScale.y-1)>0.001)return null;
+ const points=activeSpawns(s).filter(p=>p.gameSceneLayerPath===s.layer0Path&&pos(p.localPosition));
+ if(points.length<3)return null;
+ const o=root.worldPosition,a=points[0].localPosition;
+ const b=points.find(p=>Math.hypot(p.localPosition.x-a.x,p.localPosition.y-a.y)>1)?.localPosition;
+ if(!b||!points.some(p=>Math.abs((b.x-a.x)*(p.localPosition.y-a.y)-(b.y-a.y)*(p.localPosition.x-a.x))>1))return null;
+ if(points.some(p=>Math.abs(p.worldPosition.x-p.localPosition.x-o.x)>0.001||Math.abs(p.worldPosition.y-p.localPosition.y-o.y)>0.001))return null;
+ return (s.stageLines||[]).filter(l=>l?.hasEndLine===true&&Number.isFinite(l.endLocalX)).map(l=>({...l,worldX:o.x+l.endLocalX}));
+}
+function activeEffects(s){
+ return (s.otherRenderers||[]).filter(r=>r?.active===true&&r.enabled===true&&r.rendererType==='ParticleSystemRenderer'&&typeof r.hierarchyPath==='string'&&r.hierarchyPath.startsWith(s.layer0Path+'/'));
+}
+function filterSpawns(spawns,q,selected){
+ const query=String(q||'').trim().toLowerCase();
+ return spawns.filter(p=>p===selected||!query||[p.visualId,p.hierarchyPath,p.stableId,p.role].some(x=>String(x||'').toLowerCase().includes(query)));
+}
 function catalog(bundle){
  const {snapshot:s,splines,nav,context}=bundle,c=parseWaveCatalog(context),rows=[];
  const add=(kind,path,label,detail='',preview='')=>{if(typeof path==='string'&&path.trim())rows.push({kind,path,label:label||leaf(path),detail,preview});};
@@ -67,11 +86,13 @@ function catalog(bundle){
  (nav.items||[]).filter(x=>asset(x.prefabPath)).forEach(x=>add('nav',x.prefabPath,leaf(x.prefabPath),[x.id,...(Array.isArray(x.components)?x.components:[])].filter(Boolean).join(' · '),typeof x.previewFile==='string'&&/^NAV_ATLAS_N[0-9]+\.svg$/.test(x.previewFile)?x.previewFile:''));
  const sprites=new Map();for(const x of s.sprites||[])if(x?.active===true&&x.enabled===true&&asset(x.spriteAsset)){const old=sprites.get(x.spriteAsset)||{count:0,example:x.hierarchyPath};old.count++;sprites.set(x.spriteAsset,old);}
  for(const [p,x] of sprites)add('sprite',p,leaf(p),x.count+' מופעים פעילים · '+x.example);
+ activeEffects(s).forEach(x=>add('effect',x.hierarchyPath,leaf(x.hierarchyPath),'ParticleSystemRenderer · רכיב פעיל ומופעל ב־Snapshot; לא הוכחת פליטה או נתיב Prefab'));
+
  (s.roads||[]).forEach(x=>add('road',x.id||x.hierarchyPath,x.roadId||leaf(x.hierarchyPath),(x.isRobotRoad?'Robot road · ':'')+(x.hierarchyPath||'')));
  activeSpawns(s).forEach(x=>add('spawn',x.stableId||x.hierarchyPath,x.visualId||leaf(x.hierarchyPath),[x.role,x.hierarchyPath,'('+x.worldPosition.x.toFixed(1)+', '+x.worldPosition.y.toFixed(1)+')'].join(' · ')));
  const seen=new Set();return rows.filter(x=>{const k=x.kind+'\0'+x.path;if(seen.has(k))return false;seen.add(k);return true;});
 }
 function filtered(rows,kind,q){const tokens=String(q||'').toLowerCase().trim().split(/\s+/).filter(Boolean);return rows.filter(x=>(!kind||kind==='all'||x.kind===kind)&&tokens.every(t=>(x.label+' '+x.path+' '+x.detail).toLowerCase().includes(t)));}
 function prompt(level,bundle){if(!bundle?.ready)throw Error('Stage End Lines required');const base='https://raw.githubusercontent.com/streamDragon/STARWARS_DELTA_STORYBOARDS/main/';return ['STARWARS_DELTA — '+level.title,'Verified snapshot: '+bundle.manifest.snapshotId,'Use only the exact immutable STACK capture below. Do not use old catalogs or invent paths.','Read '+base+'designer-ai/v2/IMPORT_CONTRACT.json',...Object.entries(bundle.sources).filter(([k])=>k!=='manifest').map(([k,p])=>k+': '+base+p),'Use SpatialAuto, Auto, exact active Layer0 spawnPoint, prefab-derived movement, real splines and existing Stage End Lines. Omit stageIndex and kmStart; Unity assigns and sorts. Validate in Unity before import.','For Humanity use only the separately identified component-derived catalog; choose the prefab-authored movement route and explicit passengerCount. Do not treat a rescue vehicle as an enemy or claim rescue runtime acceptance.'].join('\n');}
-return {contract,categories,validateLevels,manifestInfo,parseWaveCatalog,humanityFields,activeSpawns,catalog,filtered,prompt,leaf};
+return {contract,categories,validateLevels,manifestInfo,parseWaveCatalog,humanityFields,activeSpawns,stageWorldLines,activeEffects,filterSpawns,catalog,filtered,prompt,leaf};
 });

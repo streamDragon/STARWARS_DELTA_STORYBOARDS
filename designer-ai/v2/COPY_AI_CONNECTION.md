@@ -25,3 +25,6 @@ The old 8×6 grid has been removed from DELTA source prefabs and scene reference
 
 ## Humanity in the spatial planner
 The verified component-derived Humanity catalog is separate from enemies. Browser planning uses the captured prefab's Spline or SpriteShapeTrack mode, an explicit passenger count, and an existing spline or eligible road. It emits the normal Auto wave contract, never an additional `movementMode` override. The browser deliberately requires an explicit road selection rather than assuming a nearest road is suitable. Unity must still validate marker attachment and rescue outcome. The browser's planning checks do not establish gameplay rescue, scoring or despawn acceptance.
+
+## Current spatial preview and effects
+Stage end lines are authored in Layer0-local X. The browser draws them in world coordinates only when the captured Layer0 hierarchy and non-collinear active marker pairs verify the same planar translation. Otherwise it shows local values without drawing guessed geometry. Selected roads and draft tracks use the exact sampled SpriteShape paths. Spawn search uses existing identities and preserves the selected marker. The effects catalog shows active/enabled ParticleSystemRenderer scene instances from the verified snapshot; it is not a full effect-prefab library or proof of particle playback.
