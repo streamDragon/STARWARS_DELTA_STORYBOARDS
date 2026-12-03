@@ -21,6 +21,7 @@ on:
       - 'designer-ai/v2/**'
       - 'designer-ai/copy-ai/**'
       - 'tools/verify-delta-current.cjs'
+      - 'tools/export-my2d-catalog.cjs'
       - 'tools/portal-ui.test.mjs'
       - 'tools/prune-workbench-qa.mjs'
       - 'tests/**'
@@ -50,6 +51,6 @@ jobs:
         with:
           node-version: '22'
       - name: Portal regression tests
-        run: node --test assets/devora-current-bundle.test.js tools/portal-ui.test.mjs tests/wave-capture-contract.test.cjs tests/delta-current-cleanup.test.cjs tests/my2d-catalog.test.cjs
+        run: node --test assets/devora-current-bundle.test.js tools/portal-ui.test.mjs tests/wave-capture-contract.test.cjs tests/delta-current-cleanup.test.cjs tests/my2d-catalog.test.cjs tests/my2d-export.test.cjs
       - name: Verify current native captures and immutable copies
         run: node tools/verify-delta-current.cjs

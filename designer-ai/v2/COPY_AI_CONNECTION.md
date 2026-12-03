@@ -45,3 +45,13 @@ The separate [MY_2D catalog](../../my2d.html) uses metadata from native `MY2D_CA
 ### Verified native placement identities
 
 The saved native Level Builder projection (`LevelBuilderEligibleAssets.json`, produced 2026-12-02 18:05:50 UTC, catalogRevision `7637421184354077741`) matches all 143 eligible MY_2D paths, roles and GUIDs in the QA receipt; the 40 reference-only paths are absent from the projection. `MY2D_CATALOG.json` v2 includes the exact native assetId, prefabOwned and supportsAmbientEmitter for placement entries only. The MY_2D COPY AI button identifies the receipt and the catalog revision. The wave portal and compact planning context link to it separately. These are metadata and a saved native projection, not a live scene request. Cross-check REQUEST.liveLevelBuilderCatalog from the target scene before authoring placement operations. Never add MY_2D placement fields or use its reference-only components as waves.
+
+### Repeatable metadata refresh (read-only source processing)
+
+Use `tools/export-my2d-catalog.cjs` from this website repository with Node.js. First refresh the existing Unity MY_2D build/QA receipts and native Level Builder projection using the owning native workflow; the tool does not perform a Unity scan. Supply the actual canonical project, native QA/build receipt files, persisted projection, and verified Plastic changeset:
+
+```powershell
+node tools/export-my2d-catalog.cjs --project <UnityProject> --qa <MY2D_CATALOG_QA.json> --build <MY2D_BUILD_RECEIPT.json> --projection <LevelBuilderEligibleAssets.json> --changeset <verifiedCS> --output <new-output.json>
+```
+
+The exporter checks the complete library inventory, exact native asset IDs and roles, GUIDs, QA flags, and prefab/linked-source modification times. It refuses to overwrite inputs or an existing output and never edits Unity Assets or publishes directly. Review the generated metadata and commit it as `designer-ai/v2/MY2D_CATALOG.json` using the existing atomic MAIN publication workflow. Do not hand-edit receipts or touch their timestamps to force acceptance. Native dependency changes and visual/PlayMode tests still require Unity. A changed library must get fresh native QA rather than a fabricated updated receipt.
