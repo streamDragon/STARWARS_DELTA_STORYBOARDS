@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - 'devora.html'
+      - 'my2d.html'
+      - 'assets/my2d-catalog*'
       - 'index.html'
       - 'catalog.html'
       - 'archive.html'
@@ -48,6 +50,6 @@ jobs:
         with:
           node-version: '22'
       - name: Portal regression tests
-        run: node --test assets/devora-current-bundle.test.js tools/portal-ui.test.mjs tests/wave-capture-contract.test.cjs tests/delta-current-cleanup.test.cjs
+        run: node --test assets/devora-current-bundle.test.js tools/portal-ui.test.mjs tests/wave-capture-contract.test.cjs tests/delta-current-cleanup.test.cjs tests/my2d-catalog.test.cjs
       - name: Verify current native captures and immutable copies
         run: node tools/verify-delta-current.cjs
