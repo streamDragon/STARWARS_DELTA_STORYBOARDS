@@ -67,7 +67,14 @@
     "Sort by spatial trigger position, not guessed elapsed seconds. Do not invent stage lines.",
     "Do not expose credentials.",
     "Do not create or move spawn points during JSON import; request Level Builder placement first if no existing active leaf fits.",
-    "A missing or invalid CURRENT manifest blocks all authoring. Only the manifest-selected immutable STACK capture may be opened; the shared verifier checks hashes, snapshot identities and Stage layout."
+    "A missing or invalid CURRENT manifest blocks all authoring. Only the manifest-selected immutable STACK capture may be opened; the shared verifier checks hashes, snapshot identities and Stage layout.",
+    "MY_2D is a separate Level Builder reference. Verify receipt and live target-scene catalog before placement. Never include placement assets in Reverse Wave JSON."
   ],
-  "waveContract": "spatial-only-20261130"
+  "waveContract": "spatial-only-20261130",
+  "levelBuilderReference": {
+    "catalogPath": "designer-ai/v2/MY2D_CATALOG.json",
+    "domain": "LevelBuilder",
+    "scope": "Separate native-QA placement reference; not wave prefab catalog",
+    "require": "Use only placement=true with exact assetId and allowed roles, cross-checked against target scene REQUEST.liveLevelBuilderCatalog; do not emit these assets as waves."
+  }
 }
