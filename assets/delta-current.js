@@ -9,7 +9,7 @@ const badge=(l,text,kind)=>{const b=buttons.get(l.id)?.badge;if(b){b.textContent
 const when=v=>{const d=new Date(v);return Number.isFinite(d.getTime())?'עודכן '+new Intl.DateTimeFormat('he-IL',{dateStyle:'short',timeStyle:'short',timeZone:'Asia/Jerusalem'}).format(d):'Manifest נמצא';};
 function href(path){return new URL(path,document.baseURI).href;}
 function setView(next){view=next;$('mapView').hidden=next!=='map';$('catalogView').hidden=next!=='catalog';$('mapTab').setAttribute('aria-pressed',String(next==='map'));$('catalogTab').setAttribute('aria-pressed',String(next==='catalog'));const u=new URL(location.href);if(selected&&chosen)u.searchParams.set('level',selected.id);if(next==='catalog')u.searchParams.set('view','catalog');else u.searchParams.delete('view');history.replaceState(null,'',u);if(next==='catalog')renderCatalog();}
-function reset(){bundle=null;rows=[];page=0;$('mapBox').replaceChildren(node('p','המפה תופיע לאחר אימות החבילה.','muted'));$('metrics').replaceChildren();$('sources').replaceChildren();$('stages').replaceChildren();$('stageDetails').hidden=true;$('lab').hidden=true;$('lab').removeAttribute('href');$('copyAi').disabled=true;$('showCatalog').disabled=true;$('manualCopy').hidden=true;$('captureTime').textContent='';$('catalogMessage').textContent='';renderCatalog();}
+function reset(){bundle=null;rows=[];page=0;$('mapBox').replaceChildren(node('p','המפה תופיע לאחר אימות החבילה.','muted'));$('metrics').replaceChildren();$('sources').replaceChildren();$('stages').replaceChildren();$('stageDetails').hidden=true;$('checks').replaceChildren();$('groups').replaceChildren();$('mapToggles').hidden=true;$('lab').hidden=true;$('lab').removeAttribute('href');$('copyAi').disabled=true;$('showCatalog').disabled=true;$('manualCopy').hidden=true;$('captureTime').textContent='';$('catalogMessage').textContent='';renderCatalog();}
 async function json(path){const r=await fetch(path,{cache:'no-store'});if(!r.ok)throw Error(path+' HTTP '+r.status);return r.json();}
 function metric(label,value){const d=node('div',undefined,'metric');d.append(node('b',String(value)),node('span',label));$('metrics').append(d);}
 function link(label,path){const a=node('a',label);a.href=href(path);a.target='_blank';a.rel='noopener';return a;}
@@ -30,12 +30,36 @@ function artMap(l,b,frame,fallback){
   g.addEventListener('click',()=>{svg.querySelector('.spawn.on')?.classList.remove('on');g.classList.add('on');info.textContent=s.visualId+' · X '+p.x.toFixed(1)+' · Y '+p.y.toFixed(1)+' · '+M.leaf(s.hierarchyPath);});svg.append(g);}
  scroll.append(svg);wrap.append(scroll,info);return wrap;
 }
+const toggles=[...document.querySelectorAll('#mapToggles input')];
+function applyToggles(){for(const t of toggles)$('mapBox').classList.toggle('hide-'+t.dataset.hide,!t.checked);}
+toggles.forEach(t=>t.onchange=applyToggles);
+// What the level still needs before waves can be planned, in one glance.
+function renderChecks(b){
+ const s=b.snapshot,stages=(s.stageLines||[]).length,roads=(s.roads||[]).length,solids=(s.colliders||[]).filter(c=>c&&c.effectiveAtCapture===true&&!c.isTrigger).length;
+ const add=(state,text)=>{const li=node('li',text);li.dataset.state=state;$('checks').append(li);};
+ add(stages?'ok':'missing',stages?stages+' Stages עם End Line':'חסר Stage עם End Line');
+ add(solids?'ok':'missing',solids?solids+' קוליידרים מוצקים':'אין קוליידרים מוצקים');
+ add(roads?'ok':'note',roads?roads+' מסלולי SpriteShape':'אין מסלולי SpriteShape לרובוטים ולאוטובוסים');
+ add(s.waveCount?'ok':'note',s.waveCount?s.waveCount+' גלים':'עוד אין גלים');
+}
+// Closed groups with a count; the rows are created only when a group is opened.
+function renderGroups(){
+ for(const kind of ['enemy','humanity','powerup','spline','nav','road','effect','sprite']){
+  const items=rows.filter(x=>x.kind===kind);if(!items.length)continue;
+  const box=node('details',undefined,'fold'),head=node('summary',M.categories[kind]);head.append(node('span',String(items.length),'count'));box.append(head);
+  box.addEventListener('toggle',()=>{if(!box.open||box.dataset.filled)return;box.dataset.filled='1';const list=node('ul',undefined,'asset-list');
+   for(const x of items){const li=node('li'),name=node('div'),copyButton=node('button','העתקה');name.append(node('strong',x.label));if(x.detail)name.append(node('span',x.detail,'small muted'));copyButton.onclick=async()=>{await copy(x.path);copyButton.textContent='הועתק';setTimeout(()=>{copyButton.textContent='העתקה';},1500);};li.append(name,copyButton);list.append(li);}
+   box.append(list);});
+  $('groups').append(box);
+ }
+}
 function readyUI(l,b){
  bundle=b;rows=M.catalog(b);page=0;const s=b.snapshot,c=M.parseWaveCatalog(b.context);
  const d=new Date(b.manifest.createdUtc);$('captureTime').textContent=Number.isFinite(d.getTime())?new Intl.DateTimeFormat('he-IL',{dateStyle:'short',timeStyle:'short',timeZone:'Asia/Jerusalem'}).format(d)+' · ישראל':'';
  const img=node('img');img.alt=l.title+' — מפת Unity מאומתת';img.src=href(b.sources.map);img.decoding='async';$('mapBox').replaceChildren(img);
  const frame=b.sources.artView?M.artFrame(b.context):null;
- if(frame)$('mapBox').replaceChildren(artMap(l,b,frame,img));
+ if(frame){$('mapBox').replaceChildren(artMap(l,b,frame,img));$('mapToggles').hidden=false;applyToggles();}
+ renderChecks(b);renderGroups();
  img.onerror=()=>{$('mapBox').replaceChildren(node('p','תצוגת המפה לא נטענה. פתחו את קישור המפה המקורית.','muted'));};
  metric('גלים',s.waveCount);metric('Spawn פעיל',M.activeSpawns(s).length);metric('Stages',(s.stageLines||[]).length);metric('Splines',(b.splines.items||[]).length);metric('אויבים / בוסים',c.enemies.length);metric('Humanity',c.humanity.length);metric('PowerUps',c.pickups.length);metric('מסילות',(s.roads||[]).length);metric('אפקטים פעילים',M.activeEffects(s).length);
  for(const [k,label] of [['artView','תמונת הרמה'],['map','מפת משחק'],['cleanMap','מפה נקייה'],['spawnGrid','Spawn Grid'],['splinePreview','אטלס Splines'],['splines','אינדקס Splines'],['nav','אינדקס NAV'],['snapshot','Snapshot JSON'],['context','COPY AI TXT'],['manifest','Manifest']])if(b.sources[k])$('sources').append(link(label,b.sources[k]));
