@@ -15,11 +15,27 @@ function metric(label,value){const d=node('div',undefined,'metric');d.append(nod
 function link(label,path){const a=node('a',label);a.href=href(path);a.target='_blank';a.rel='noopener';return a;}
 function renderCatalog(){const matched=M.filtered(rows,$('category').value,$('search').value);const pages=Math.max(1,Math.ceil(matched.length/pageSize));page=Math.min(page,pages-1);const box=$('catalogRows');box.replaceChildren();for(const x of matched.slice(page*pageSize,(page+1)*pageSize)){const tr=node('tr'),name=node('td'),meta=node('td'),action=node('td');name.append(node('strong',x.label),node('span',M.categories[x.kind],'small muted'),node('code',x.path,'asset-path'));meta.textContent=x.detail;const b=node('button','העתקה');b.onclick=async()=>{await copy(x.path,$('catalogMessage'));};action.append(b);tr.append(name,meta,action);box.append(tr);}if(!matched.length){const tr=node('tr'),td=node('td',bundle?'אין התאמות לחיפוש.':'הקטלוג יופיע רק אחרי אימות הייצוא.','muted');td.colSpan=3;tr.append(td);box.append(tr);}$('catalogCount').textContent=matched.length+' מתוך '+rows.length+' פריטים';$('pageInfo').textContent='עמוד '+(page+1)+' / '+pages;$('prev').disabled=page===0;$('next').disabled=page>=pages-1;}
 async function copy(text,message){try{await navigator.clipboard.writeText(text);if(message)message.textContent='הועתק';}catch{if(message)message.textContent='העתקה אוטומטית אינה זמינה. העתיקו מהתיבה.';$('manualCopy').value=text;$('manualCopy').hidden=false;if(view==='catalog')window.prompt('העתקה ידנית',text);else{$('manualCopy').focus();$('manualCopy').select();}}}
+// The real picture with this capture's spawn points on it. It scrolls along the whole level.
+function artMap(l,b,frame,fallback){
+ const W=frame.maxX-frame.minX,H=frame.maxY-frame.minY,NS='http://www.w3.org/2000/svg';
+ const el=(tag,attrs,text)=>{const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(text!==undefined)e.textContent=text;return e;};
+ const X=x=>(x-frame.minX).toFixed(2),Y=y=>(frame.maxY-y).toFixed(2),pts=a=>a.map(p=>X(p.x)+','+Y(p.y)).join(' ');
+ const wrap=node('div',undefined,'art-map'),scroll=node('div',undefined,'art-scroll'),info=node('p','גללו לצדדים לכל אורך הרמה. לחיצה על נקודה מציגה את הפרטים שלה. אדום = מוצק.','small');
+ const svg=el('svg',{viewBox:'0 0 '+W+' '+H,role:'img','aria-label':l.title+' — תמונת הרמה עם נקודות Spawn'});svg.style.aspectRatio=W+'/'+H;
+ const art=el('image',{href:href(b.sources.artView),width:W,height:H,preserveAspectRatio:'none'});art.addEventListener('error',()=>$('mapBox').replaceChildren(fallback));svg.append(art);
+ const o=M.artOverlay(b.snapshot,frame);
+ for(const c of o.solids)svg.append(el('polygon',{points:pts(c.points),class:'solid'}));
+ for(const r of o.roads)svg.append(el('polyline',{points:pts(r),class:'road'}));
+ for(const s of o.spawns){const p=s.worldPosition,g=el('g',{class:'spawn'});g.append(el('circle',{cx:X(p.x),cy:Y(p.y),r:2.4,class:'hit'}),el('circle',{cx:X(p.x),cy:Y(p.y),r:.42,class:'dot'}),el('text',{x:X(p.x),y:(frame.maxY-p.y-.8).toFixed(2)},s.visualId));
+  g.addEventListener('click',()=>{svg.querySelector('.spawn.on')?.classList.remove('on');g.classList.add('on');info.textContent=s.visualId+' · X '+p.x.toFixed(1)+' · Y '+p.y.toFixed(1)+' · '+M.leaf(s.hierarchyPath);});svg.append(g);}
+ scroll.append(svg);wrap.append(scroll,info);return wrap;
+}
 function readyUI(l,b){
  bundle=b;rows=M.catalog(b);page=0;const s=b.snapshot,c=M.parseWaveCatalog(b.context);
  const d=new Date(b.manifest.createdUtc);$('captureTime').textContent=Number.isFinite(d.getTime())?new Intl.DateTimeFormat('he-IL',{dateStyle:'short',timeStyle:'short',timeZone:'Asia/Jerusalem'}).format(d)+' · ישראל':'';
  const img=node('img');img.alt=l.title+' — מפת Unity מאומתת';img.src=href(b.sources.map);img.decoding='async';$('mapBox').replaceChildren(img);
- if(b.sources.artView){const art=node('img');art.alt=l.title+' — תמונת הרמה עם הגרפיקה האמיתית';art.src=href(b.sources.artView);art.decoding='async';const open=node('a');open.href=art.src;open.target='_blank';open.rel='noopener';open.title='פתיחה בגודל מלא';open.append(art);art.onerror=()=>open.remove();$('mapBox').prepend(open);}
+ const frame=b.sources.artView?M.artFrame(b.context):null;
+ if(frame)$('mapBox').replaceChildren(artMap(l,b,frame,img));
  img.onerror=()=>{$('mapBox').replaceChildren(node('p','תצוגת המפה לא נטענה. פתחו את קישור המפה המקורית.','muted'));};
  metric('גלים',s.waveCount);metric('Spawn פעיל',M.activeSpawns(s).length);metric('Stages',(s.stageLines||[]).length);metric('Splines',(b.splines.items||[]).length);metric('אויבים / בוסים',c.enemies.length);metric('Humanity',c.humanity.length);metric('PowerUps',c.pickups.length);metric('מסילות',(s.roads||[]).length);metric('אפקטים פעילים',M.activeEffects(s).length);
  for(const [k,label] of [['artView','תמונת הרמה'],['map','מפת משחק'],['cleanMap','מפה נקייה'],['spawnGrid','Spawn Grid'],['splinePreview','אטלס Splines'],['splines','אינדקס Splines'],['nav','אינדקס NAV'],['snapshot','Snapshot JSON'],['context','COPY AI TXT'],['manifest','Manifest']])if(b.sources[k])$('sources').append(link(label,b.sources[k]));

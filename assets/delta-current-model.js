@@ -59,6 +59,20 @@ function humanityFields(vehicle,{passengerCount,splinePath,roadId,splines=[],roa
 }
 const pos=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y);
 function activeSpawns(s){return (s.spawnPoints||[]).filter(p=>p&&p.activeInHierarchy===true&&!p.groupSelection&&typeof p.hierarchyPath==='string'&&p.hierarchyPath.startsWith(s.layer0Path+'/')&&pos(p.worldPosition));}
+// World rectangle of LAYER0_ART_VIEW.jpg, written by Unity into the same capture's COPY AI text.
+function artFrame(context){
+ const m=/LAYER0_ART_VIEW\.jpg:[^\n]*?world X (-?[\d.]+)\.\.(-?[\d.]+), Y (-?[\d.]+)\.\.(-?[\d.]+)/.exec(context||'');
+ if(!m)return null;
+ const [minX,maxX,minY,maxY]=m.slice(1).map(Number);
+ return maxX>minX&&maxY>minY?{minX,maxX,minY,maxY}:null;
+}
+// Everything on the art overlay uses the captured world coordinates; nothing is estimated.
+function artOverlay(s,frame){
+ const inside=p=>p.x>=frame.minX&&p.x<=frame.maxX&&p.y>=frame.minY&&p.y<=frame.maxY;
+ const solids=(s.colliders||[]).filter(c=>c&&c.effectiveAtCapture===true&&!c.isTrigger).flatMap(c=>(c.paths||[]).filter(p=>p.closed&&(p.worldPoints||[]).length>2).map(p=>({name:leaf(c.hierarchyPath),points:p.worldPoints})));
+ const roads=(s.roads||[]).map(r=>r.sampledWorldPoints||[]).filter(p=>p.length>1&&p.every(pos));
+ return {spawns:activeSpawns(s).filter(p=>inside(p.worldPosition)),solids,roads};
+}
 // Draw Stage End Lines only where the captured Layer0 basis proves an XY translation.
 function stageWorldLines(s){
  const root=(s.hierarchy||[]).find(n=>n.hierarchyPath===s.layer0Path);
@@ -122,5 +136,5 @@ function catalog(bundle){
 function filtered(rows,kind,q){const tokens=String(q||'').toLowerCase().trim().split(/\s+/).filter(Boolean);return rows.filter(x=>(!kind||kind==='all'||x.kind===kind)&&tokens.every(t=>(x.label+' '+x.path+' '+x.detail).toLowerCase().includes(t)));}
 const levelBuilderReference=Object.freeze({"catalogPath":"designer-ai/v2/MY2D_CATALOG.json","domain":"LevelBuilder","scope":"Separate native-QA placement reference; not wave prefab catalog","require":"Use only placement=true with exact assetId and allowed roles, cross-checked against target scene REQUEST.liveLevelBuilderCatalog; do not emit these assets as waves."});
 function prompt(level,bundle){if(!bundle?.ready)throw Error('Stage End Lines required');const base='https://raw.githubusercontent.com/streamDragon/STARWARS_DELTA_STORYBOARDS/main/';return ['STARWARS_DELTA — '+level.title,'Verified snapshot: '+bundle.manifest.snapshotId,'Use only the exact immutable STACK capture below. Do not use old catalogs or invent paths.','Read '+base+'designer-ai/v2/IMPORT_CONTRACT.json',...Object.entries(bundle.sources).filter(([k])=>k!=='manifest').map(([k,p])=>k+': '+base+p),'Use SpatialAuto, Auto, exact active Layer0 spawnPoint, prefab-derived movement, real splines and existing Stage End Lines. Omit stageIndex and kmStart; Unity assigns and sorts. Validate in Unity before import.','For Humanity use only the separately identified component-derived catalog; choose the prefab-authored movement route and explicit passengerCount. Do not treat a rescue vehicle as an enemy or claim rescue runtime acceptance.','Optional, separate Level Builder reference for effects and water: '+base+levelBuilderReference.catalogPath,levelBuilderReference.require,'MY_2D is not part of the level snapshot, and must not add fields to Reverse Wave JSON. Read native QA/projection timestamps; validate placements separately in Unity.'].join('\n');}
-return {contract,categories,validateLevels,newestFirst,manifestInfo,parseWaveCatalog,humanityFields,activeSpawns,stageWorldLines,roadDistance,trackPreview,validateTrackPreview,defaultTrackAttachDistance,activeEffects,filterSpawns,catalog,filtered,prompt,levelBuilderReference,leaf};
+return {contract,categories,validateLevels,newestFirst,manifestInfo,parseWaveCatalog,humanityFields,activeSpawns,artFrame,artOverlay,stageWorldLines,roadDistance,trackPreview,validateTrackPreview,defaultTrackAttachDistance,activeEffects,filterSpawns,catalog,filtered,prompt,levelBuilderReference,leaf};
 });
