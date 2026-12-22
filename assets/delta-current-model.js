@@ -59,6 +59,21 @@ function humanityFields(vehicle,{passengerCount,splinePath,roadId,splines=[],roa
 }
 const pos=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y);
 function activeSpawns(s){return (s.spawnPoints||[]).filter(p=>p&&p.activeInHierarchy===true&&!p.groupSelection&&typeof p.hierarchyPath==='string'&&p.hierarchyPath.startsWith(s.layer0Path+'/')&&pos(p.worldPosition));}
+// The wave list Unity writes into the same capture's COPY AI text, in play order. Missing fields stay null.
+function parseWavePlan(context){
+ const lines=String(context||'').split(/\r?\n/),start=lines.findIndex(l=>l.startsWith('CURRENT ACTIVE WAVES MANAGER PLAN'));
+ if(start<0)return [];
+ const waves=[];let stage='';
+ for(let i=start+1;i<lines.length&&lines[i].trim();i++){
+  const l=lines[i],st=/^stage\[\d+\] displayName="([^"]*)"/.exec(l);if(st){stage=st[1];continue;}
+  if(!/^\s+wave kmStart=/.test(l))continue;
+  const text=k=>(new RegExp('(?:^|\\s)'+k+'=(?:"([^"]*)"|(\\S+))').exec(l)||[]).slice(1).find(x=>x!==undefined)??null;
+  const num=k=>{const v=text(k),n=Number(v);return v!==null&&Number.isFinite(n)?n:null;};
+  const between=(a,b)=>{const m=new RegExp('\\s'+a+'=(.*?)\\s'+b+'=').exec(l);return m?m[1]:null;};
+  waves.push({number:waves.length+1,stage,start:num('kmStart'),enemy:between('enemy','(?:weapon|boss)'),count:num('count'),type:text('spawnType'),boss:/\sboss=True\b/.test(l),speed:num('speed'),interval:num('interval'),x:num('spawnX'),y:num('spawnY'),route:text('route'),launches:[...l.matchAll(/ launches="([^"]*)"/g)].map(m=>m[1])});
+ }
+ return waves;
+}
 // World rectangle of LAYER0_ART_VIEW.jpg, written by Unity into the same capture's COPY AI text.
 function artFrame(context){
  const m=/LAYER0_ART_VIEW\.jpg:[^\n]*?world X (-?[\d.]+)\.\.(-?[\d.]+), Y (-?[\d.]+)\.\.(-?[\d.]+)/.exec(context||'');
@@ -136,5 +151,5 @@ function catalog(bundle){
 function filtered(rows,kind,q){const tokens=String(q||'').toLowerCase().trim().split(/\s+/).filter(Boolean);return rows.filter(x=>(!kind||kind==='all'||x.kind===kind)&&tokens.every(t=>(x.label+' '+x.path+' '+x.detail).toLowerCase().includes(t)));}
 const levelBuilderReference=Object.freeze({"catalogPath":"designer-ai/v2/MY2D_CATALOG.json","domain":"LevelBuilder","scope":"Separate native-QA placement reference; not wave prefab catalog","require":"Use only placement=true with exact assetId and allowed roles, cross-checked against target scene REQUEST.liveLevelBuilderCatalog; do not emit these assets as waves."});
 function prompt(level,bundle){if(!bundle?.ready)throw Error('Stage End Lines required');const base='https://raw.githubusercontent.com/streamDragon/STARWARS_DELTA_STORYBOARDS/main/';return ['STARWARS_DELTA — '+level.title,'Verified snapshot: '+bundle.manifest.snapshotId,'Use only the exact immutable STACK capture below. Do not use old catalogs or invent paths.','Read '+base+'designer-ai/v2/IMPORT_CONTRACT.json',...Object.entries(bundle.sources).filter(([k])=>k!=='manifest').map(([k,p])=>k+': '+base+p),'Use SpatialAuto, Auto, exact active Layer0 spawnPoint, prefab-derived movement, real splines and existing Stage End Lines. Omit stageIndex and kmStart; Unity assigns and sorts. Validate in Unity before import.','For Humanity use only the separately identified component-derived catalog; choose the prefab-authored movement route and explicit passengerCount. Do not treat a rescue vehicle as an enemy or claim rescue runtime acceptance.','Optional, separate Level Builder reference for effects and water: '+base+levelBuilderReference.catalogPath,levelBuilderReference.require,'MY_2D is not part of the level snapshot, and must not add fields to Reverse Wave JSON. Read native QA/projection timestamps; validate placements separately in Unity.'].join('\n');}
-return {contract,categories,validateLevels,newestFirst,manifestInfo,parseWaveCatalog,humanityFields,activeSpawns,artFrame,artOverlay,stageWorldLines,roadDistance,trackPreview,validateTrackPreview,defaultTrackAttachDistance,activeEffects,filterSpawns,catalog,filtered,prompt,levelBuilderReference,leaf};
+return {contract,categories,validateLevels,newestFirst,manifestInfo,parseWaveCatalog,humanityFields,activeSpawns,artFrame,artOverlay,stageWorldLines,roadDistance,trackPreview,validateTrackPreview,defaultTrackAttachDistance,activeEffects,filterSpawns,catalog,filtered,prompt,levelBuilderReference,leaf,parseWavePlan};
 });
