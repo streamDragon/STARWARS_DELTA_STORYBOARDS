@@ -34,6 +34,8 @@ function artMap(l,b,frame,fallback,waves=[],play=null){
  scroll.append(svg);wrap.append(scroll,info);if(play)player=mountPlayer(play,{svg,scroll,el,X,Y,pts,info,W,H,frame});return wrap;
 }
 const clock=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+// Ship pictures rendered from the Unity prefabs. An enemy without one keeps the round marker.
+const shipArt=new Set('Muhic_enemy,FIRE_BIRD_enemy,EVAC_RESCUE_BOAT_V2,NAV_4_AmberInterceptor,EVAC_RESCUE_FERRY_V3,EVAC_CITY_BUS_V2,atomBIG_enemy,Cube_Enemy,atom_enemy,My_Big_Boss,MY_Robot_Heavy,CARRIER_SHIP,My_Slicer_enemy,gunner_enemy,Gradius_enemy,My_BLADE_Boss,MY_Pinch_Enemy,MY_BOMBER_enemy,MY_Robot_Walker,Red_Enemy,Cone_homing_Enemy,StarKnife_Enemy,EVAC_CITY_BUS_2_V2,myTank_A,MY_Mini_Boss,MY_VORAK_COMMAND_DREADNOUGHT'.split(','));
 const color=n=>'hsl('+(n*137.5%360).toFixed(0)+' 90% 66%)';
 // Playback on the level picture itself: the yellow gameplay rectangle travels along the level and the waves follow the same clock.
 function mountPlayer(play,{svg,scroll,el,X,Y,pts,info,W,H,frame}){
@@ -53,7 +55,7 @@ function mountPlayer(play,{svg,scroll,el,X,Y,pts,info,W,H,frame}){
  const pool=[];
  // One reusable marker per ship on screen, so playing does not rebuild the picture every frame.
  function marker(k){
-  if(!pool[k]){const g=el('g',{class:'ship'}),ring=el('circle',{r:3.1,class:'mother'}),dot=el('circle',{r:1.7}),text=el('text',{y:.5});g.append(ring,dot,text);g.addEventListener('click',()=>{const i=pool[k].item,w=i.wave;info.textContent='גל '+w.number+' · '+label(w)+' · '+(w.enemy||'').replace(/_/g,' ')+' × '+w.count+' · מהירות '+w.speed+' · '+how[i.motion]+(w.launches.length?' · משגר '+w.launches.join(', '):'');});ships.append(g);pool[k]={g,ring,dot,text};}
+  if(!pool[k]){const g=el('g',{class:'ship'}),ring=el('circle',{r:3.6,class:'mother'}),dot=el('circle',{r:1.7}),art=el('image',{x:-3.5,y:-3.5,width:7,height:7}),text=el('text',{y:.5});g.append(ring,dot,art,text);art.addEventListener('error',()=>{g.classList.remove('has-art');dot.setAttribute('r',1.7);text.setAttribute('x',0);text.setAttribute('y',.5);});g.addEventListener('click',()=>{const i=pool[k].item,w=i.wave;info.textContent='גל '+w.number+' · '+label(w)+' · '+(w.enemy||'').replace(/_/g,' ')+' × '+w.count+' · מהירות '+w.speed+' · '+how[i.motion]+(w.launches.length?' · משגר '+w.launches.join(', '):'');});ships.append(g);pool[k]={g,ring,dot,art,text};}
   return pool[k];
  }
  function follow(){const k=scroll.scrollWidth/W;scroll.scrollLeft=(B.minX+play.speed*t+bw/2-frame.minX)*k-scroll.clientWidth/2;}
@@ -63,7 +65,7 @@ function mountPlayer(play,{svg,scroll,el,X,Y,pts,info,W,H,frame}){
   for(const i of play.items){
    const list=M.shipsAt(play,i,t,LevelTimeline),w=i.wave,on=list.length>0||(t>=i.at&&t<i.at+Math.max(1,i.count)*i.interval);
    traces.get(i)?.classList.toggle('on',on);rowOf(w.number)?.classList.toggle('live',on);if(list.some(s=>s.inside))live.push(w);
-   for(const s of list){const m=marker(n++);m.item=i;m.g.style.display='';m.g.setAttribute('transform','translate('+X(s.x)+' '+Y(s.y)+')'+(w.boss?' scale(2)':''));m.g.classList.toggle('out',!s.inside);m.g.classList.toggle('still',i.motion==='boss'||i.motion==='unknown');m.dot.setAttribute('fill',color(w.number));m.ring.style.display=w.launches.length?'':'none';m.text.textContent=w.number;if(s.inside)inside++;}
+   for(const s of list){const m=marker(n++);m.item=i;m.g.style.display='';m.g.setAttribute('transform','translate('+X(s.x)+' '+Y(s.y)+')'+(w.boss?' scale(2)':''));m.g.classList.toggle('out',!s.inside);m.g.classList.toggle('still',i.motion==='boss'||i.motion==='unknown');const key=String(w.enemy||'').replace(/ /g,'_'),pic=shipArt.has(key);if(m.key!==key){m.key=key;m.g.classList.toggle('has-art',pic);m.art.style.display=pic?'':'none';if(pic)m.art.setAttribute('href',href('assets/ships/'+key+'.png'));m.dot.setAttribute('r',pic?.9:1.7);m.dot.setAttribute('cx',pic?2.8:0);m.dot.setAttribute('cy',pic?2.5:0);m.text.setAttribute('x',pic?2.8:0);m.text.setAttribute('y',pic?2.95:.5);}m.dot.setAttribute('fill',color(w.number));m.ring.style.display=w.launches.length?'':'none';m.text.textContent=w.number;if(s.inside)inside++;}
   }
   for(let k=n;k<pool.length;k++)pool[k].g.style.display='none';
   range.value=t;button.textContent=playing?'⏸ השהיה':'▶ נגן';
@@ -86,12 +88,25 @@ function mountPlayer(play,{svg,scroll,el,X,Y,pts,info,W,H,frame}){
  }
  $('player').hidden=false;
  // Shown once the rows and the picture are in the page: the whole rectangle fits the visible width.
- function fit(){svg.style.height=Math.max(220,Math.min(Math.max(430,innerHeight*.56),scroll.clientWidth/(bw+4)*H))+'px';follow();}
+ function fit(){const full=$('mapPanel').classList.contains('full'),room=full?innerHeight-(scroll.getBoundingClientRect().top+$('mapPanel').scrollTop)-8:Math.max(430,innerHeight*.56);svg.style.height=Math.max(full?180:220,Math.min(room,scroll.clientWidth/(bw+4)*H))+'px';follow();}
  return {stop,go,fit,items:play.items};
 }
 addEventListener('resize',()=>player?.fit());
-const toggles=[...document.querySelectorAll('#mapToggles input')];
-function applyToggles(){for(const t of toggles)$('mapBox').classList.toggle('hide-'+t.dataset.hide,!t.checked);}
+const toggles=[...document.querySelectorAll('#mapToggles input')],spawnToggle=document.querySelector('#mapToggles [data-hide="spawn"]');
+function applyToggles(){for(const t of toggles)$('mapBox').classList.toggle('hide-'+t.dataset.hide,!t.checked);$('spawnButton').textContent=spawnToggle.checked?'הסתר Spawn':'הצג Spawn';$('spawnButton').setAttribute('aria-pressed',String(spawnToggle.checked));}
+$('spawnButton').onclick=()=>{spawnToggle.checked=!spawnToggle.checked;applyToggles();};
+// Full view: the map panel covers the screen. Where the browser allows it, the phone also turns sideways.
+function setFull(on){
+ const panel=$('mapPanel');if(panel.classList.contains('full')===on)return;
+ panel.classList.toggle('full',on);document.body.classList.toggle('no-scroll',on);$('fullButton').textContent=on?'✕ סגור':'⛶ מסך מלא';
+ if(on)panel.requestFullscreen?.().then(()=>screen.orientation?.lock?.('landscape')).catch(()=>{});
+ else if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+ requestAnimationFrame(()=>player?.fit());
+}
+$('fullButton').onclick=()=>setFull(!$('mapPanel').classList.contains('full'));
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)setFull(false);else requestAnimationFrame(()=>player?.fit());});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')setFull(false);});
+applyToggles();
 toggles.forEach(t=>t.onchange=applyToggles);
 // What the level still needs before waves can be planned, in one glance.
 function renderChecks(b){
