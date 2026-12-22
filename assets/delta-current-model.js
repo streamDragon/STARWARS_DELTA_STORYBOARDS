@@ -70,7 +70,7 @@ function artFrame(context){
 function artOverlay(s,frame){
  const inside=p=>p.x>=frame.minX&&p.x<=frame.maxX&&p.y>=frame.minY&&p.y<=frame.maxY;
  const solids=(s.colliders||[]).filter(c=>c&&c.effectiveAtCapture===true&&!c.isTrigger).flatMap(c=>(c.paths||[]).filter(p=>p.closed&&(p.worldPoints||[]).length>2).map(p=>({name:leaf(c.hierarchyPath),points:p.worldPoints})));
- const roads=(s.roads||[]).map(r=>r.sampledWorldPoints||[]).filter(p=>p.length>1&&p.every(pos));
+ const roads=(s.roads||[]).map(r=>({points:r.sampledWorldPoints||[],name:leaf(r.hierarchyPath),kind:/human|bus|evac|escape/i.test((r.roadId||'')+' '+leaf(r.hierarchyPath))?'humanity':/robot/i.test((r.roadId||'')+' '+leaf(r.hierarchyPath))?'robot':'other'})).filter(r=>r.points.length>1&&r.points.every(pos));
  return {spawns:activeSpawns(s).filter(p=>inside(p.worldPosition)),solids,roads};
 }
 // Draw Stage End Lines only where the captured Layer0 basis proves an XY translation.

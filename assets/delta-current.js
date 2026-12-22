@@ -20,12 +20,12 @@ function artMap(l,b,frame,fallback){
  const W=frame.maxX-frame.minX,H=frame.maxY-frame.minY,NS='http://www.w3.org/2000/svg';
  const el=(tag,attrs,text)=>{const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(text!==undefined)e.textContent=text;return e;};
  const X=x=>(x-frame.minX).toFixed(2),Y=y=>(frame.maxY-y).toFixed(2),pts=a=>a.map(p=>X(p.x)+','+Y(p.y)).join(' ');
- const wrap=node('div',undefined,'art-map'),scroll=node('div',undefined,'art-scroll'),info=node('p','גללו לצדדים לכל אורך הרמה. לחיצה על נקודה מציגה את הפרטים שלה. אדום = מוצק.','small');
+ const wrap=node('div',undefined,'art-map'),scroll=node('div',undefined,'art-scroll'),info=node('p','גללו לצדדים לכל אורך הרמה. לחיצה על נקודה מציגה את הפרטים שלה. אדום = מוצק, תכלת = רובוטים, כתום = אנושות.','small');
  const svg=el('svg',{viewBox:'0 0 '+W+' '+H,role:'img','aria-label':l.title+' — תמונת הרמה עם נקודות Spawn'});svg.style.aspectRatio=W+'/'+H;
  const art=el('image',{href:href(b.sources.artView),width:W,height:H,preserveAspectRatio:'none'});art.addEventListener('error',()=>$('mapBox').replaceChildren(fallback));svg.append(art);
  const o=M.artOverlay(b.snapshot,frame);
  for(const c of o.solids)svg.append(el('polygon',{points:pts(c.points),class:'solid'}));
- for(const r of o.roads)svg.append(el('polyline',{points:pts(r),class:'road'}));
+ for(const r of o.roads){svg.append(el('polyline',{points:pts(r.points),class:'road '+r.kind}));const m=r.points[Math.floor(r.points.length/2)];svg.append(el('text',{x:X(m.x),y:(frame.maxY-m.y-1).toFixed(2),class:'road-name '+r.kind},r.kind==='humanity'?'כביש אנושות':r.kind==='robot'?'מסלול רובוטים':r.name));}
  for(const s of o.spawns){const p=s.worldPosition,g=el('g',{class:'spawn'});g.append(el('circle',{cx:X(p.x),cy:Y(p.y),r:2.4,class:'hit'}),el('circle',{cx:X(p.x),cy:Y(p.y),r:.42,class:'dot'}),el('text',{x:X(p.x),y:(frame.maxY-p.y-.8).toFixed(2)},s.visualId));
   g.addEventListener('click',()=>{svg.querySelector('.spawn.on')?.classList.remove('on');g.classList.add('on');info.textContent=s.visualId+' · X '+p.x.toFixed(1)+' · Y '+p.y.toFixed(1)+' · '+M.leaf(s.hierarchyPath);});svg.append(g);}
  scroll.append(svg);wrap.append(scroll,info);return wrap;
