@@ -59,6 +59,7 @@ CANONICAL WAVE FIELDS
 - spawnTeleportType: "None", "Random", "RespawnCyan", "WarpBlue", "ShockwavePurple", or "DissolveWhite"; omitted defaults to Random for normal enemies and None for Humanity vehicles
 - spawnTeleportDuration: positive seconds; default 3.0. "None" means no teleport.
 - powerUpPrefabName: optional exact valid pickup name
+- mlbPrefabName: optional exact MLB/MLL name from the MLB / MLL WEAPON CATALOG. It is added to every unit in the wave.
 
 HUMAN-FACING MAP GUIDANCE
 - Before returning JSON, explain the drawing to the user in plain language.
@@ -90,7 +91,9 @@ RESOLUTION AND APPLY CONTRACT
 - Auto is the only authoring spawnType. Do not emit alternate movement selectors.
 - speed, SpriteShapeTrack settings, NAV settings and spline routes remain movement data when the selected prefab uses them.
 - Do not author autonomousSpawnPointRoot directly; use spawnPoint for positional placement.
-- Enemy weapons and firing behavior are authored on the enemy prefab. Choose the prefab whose weapon behavior fits; there is no per-wave weapon property.
+- Any wave may add one MLB/MLL with mlbPrefabName: ships, NAV enemies, robots, bosses, towers and evacuation vehicles.
+- Ordinary ships and NAV enemies normally have no weapon of their own, so without mlbPrefabName they only ram. Robots and bosses usually have prefab weapons; an added MLB fires beside them.
+- The weapon turns toward the opposing side automatically. An evacuation vehicle with an MLB fires at enemies. Fire rate and spread come from the weapon prefab.
 
 POWER-UPS
 - Normal applied waves receive one valid Power-Up in WaveDefinition.powerUp when no explicit exception is authored.
@@ -1747,6 +1750,53 @@ SPLINE CATALOG (exact full paths; direction is measured from spline geometry, no
 - "Assets/_Game/MY_Splines/GRAD/SP_GRAD_Lower_RightKnee_ReturnRight.prefab | direction=LEFT_TO_RIGHT; parameterizedStartWorld=(0,0,0); parameterizedEndWorld=(11.409,10.529,0); deltaWorld=(11.409,10.529,0); angleDegrees=42.701; units=Unity world units; source=actual SplineUtility.EvaluatePosition geometry, t=0 to t=1"
 - "Assets/_Game/MY_Splines/GRAD/SP_GRAD_Upper_LeftKnee_ReturnRight.prefab | direction=LEFT_TO_RIGHT; parameterizedStartWorld=(0,0,0); parameterizedEndWorld=(13.77,11.556,0); deltaWorld=(13.77,11.556,0); angleDegrees=40.003; units=Unity world units; source=actual SplineUtility.EvaluatePosition geometry, t=0 to t=1"
 
+MLB / MLL WEAPON CATALOG (exact names for mlbPrefabName; optional)
+- "MLB_4_TOWER"; type=MLB projectile; emitters=4; spreadDegrees=90
+- "MLB_AlphaBouncy"; type=MLB projectile; emitters=1; spreadDegrees=20
+- "MLB_Axe"; type=MLB projectile; emitters=1; spreadDegrees=5
+- "MLB_BigBossGunRing"; type=MLB projectile; emitters=6; spreadDegrees=-60
+- "MLB_BlueBouncy"; type=MLB projectile; emitters=1; spreadDegrees=31
+- "MLB_bombs_gravit"; type=MLB projectile; emitters=1; spreadDegrees=11
+- "MLB_Boomerang"; type=MLB projectile; emitters=1; spreadDegrees=18
+- "MLB_BoomerangCircle"; type=MLB projectile; emitters=1; spreadDegrees=11
+- "MLB_Bouncy"; type=MLB projectile; emitters=1; spreadDegrees=30
+- "MLB_EnemySTACK"; type=MLB projectile; emitters=1; spreadDegrees=0
+- "MLB_Exploding_fireworks_pink"; type=MLB projectile; emitters=2; spreadDegrees=57.3
+- "MLB_Fire"; type=MLB projectile; emitters=1; spreadDegrees=0
+- "MLB_FireBall"; type=MLB projectile; emitters=1; spreadDegrees=14.8
+- "MLB_FW"; type=MLB projectile; emitters=1; spreadDegrees=33
+- "MLB_Glowbubble"; type=MLB projectile; emitters=1; spreadDegrees=0
+- "MLB_Gravitation"; type=MLB projectile; emitters=1; spreadDegrees=11
+- "MLB_Homing"; type=MLB projectile; emitters=1; spreadDegrees=22
+- "MLB_HomingInertia"; type=MLB projectile; emitters=1; spreadDegrees=60
+- "MLB_HOVL_BlueRapid"; type=MLB projectile; emitters=1; spreadDegrees=20
+- "MLB_HOVL_CircleBombBouncy"; type=MLB projectile; emitters=1; spreadDegrees=20
+- "MLB_HOVL_Cube"; type=MLB projectile; emitters=1; spreadDegrees=20
+- "MLB_HOVL_CuteStar"; type=MLB projectile; emitters=1; spreadDegrees=20
+- "MLB_HOVL_ElectroHoming"; type=MLB projectile; emitters=1; spreadDegrees=20
+- "MLB_HOVL_GreenExplosion"; type=MLB projectile; emitters=1; spreadDegrees=20
+- "MLB_HOVL_NovaOrangeGravity"; type=MLB projectile; emitters=1; spreadDegrees=20
+- "MLB_HOVL_NovaVioletReAngle"; type=MLB projectile; emitters=1; spreadDegrees=20
+- "MLB_HOVL_PinkArrow"; type=MLB projectile; emitters=1; spreadDegrees=20
+- "MLB_HOVL_RedArrow"; type=MLB projectile; emitters=1; spreadDegrees=20
+- "MLB_missile"; type=MLB projectile; emitters=1; spreadDegrees=15
+- "MLB_MY_HEART"; type=MLB projectile; emitters=1; spreadDegrees=31
+- "MLB_MY_powerball"; type=MLB projectile; emitters=1; spreadDegrees=1
+- "MLB_PinkAngled"; type=MLB projectile; emitters=1; spreadDegrees=-26
+- "MLB_Plus"; type=MLB projectile; emitters=1; spreadDegrees=-10
+- "MLB_Rail"; type=MLB projectile; emitters=1; spreadDegrees=11
+- "MLB_ReAngle"; type=MLB projectile; emitters=1; spreadDegrees=0
+- "MLB_ReAngle_HOMING"; type=MLB projectile; emitters=1; spreadDegrees=14
+- "MLB_Round"; type=MLB projectile; emitters=1; spreadDegrees=20
+- "MLB_Torch"; type=MLB projectile; emitters=1; spreadDegrees=-28
+- "MLL_BlueLaserNarrow"; type=MLL beam; emitters=1; spreadDegrees=0
+- "MLL_Mask_Super"; type=MLL beam; emitters=1; spreadDegrees=0
+- "MLL_Rotating"; type=MLL beam; emitters=1; spreadDegrees=0
+- "MLL_SuperLaserBlastColor"; type=MLL beam; emitters=1; spreadDegrees=0
+- "MLL_SuperLaserSpin"; type=MLL beam; emitters=1; spreadDegrees=0
+- "MLL_SuperLaserWarp"; type=MLL beam; emitters=1; spreadDegrees=0
+- "MY_MLB_Dante_HovlRedLaser"; type=MLB projectile; emitters=1; spreadDegrees=60
+
 VALID POWER-UP CATALOG (exact gameplay prefab names; powerUpPrefabName is optional)
 - id="pickup.weapon.laser.blast_color"; prefab="PU_L_BlastColor"; family=Laser; effectType=GrantWeapon; weaponPrefab=MLL_SuperLaserBlastColor; switchImmediately=True; direction=Positive; contactMode=ShellProtected; wrapperHitPoints=6; runtimeSpawnAllowed=True; stacking/replacement=runtime player-state consumer; no prefab-local stacking override exposed
 - id="pickup.weapon_system.lasers.damage.small_down"; prefab="PU_L_DmgDown"; family=WeaponSystem; effectType=Damage; scope=LasersOnly; configuredPreset=SmallDown; emitterPreset=Plus1; resolvedValues=emitters=0 speed=0% fireRate=0% damage=-5; direction=Negative; contactMode=ShellProtected; wrapperHitPoints=6; runtimeSpawnAllowed=True; stacking/replacement=runtime player-state consumer; no prefab-local stacking override exposed
@@ -3175,17 +3225,17 @@ SPATIAL DRAWING / PLACEMENT GUIDE
 - Preserve duplicate/overlapping geometry. Never delete or merge overlaps merely because they look duplicated. Duplicate roadId warnings are identity ambiguities, not permission to alter geometry.
 - Existing markers and authored spawn anchors are shown separately. Anchors use their current Unity Transform positions, including manual edits.
 - DRAWING REQUEST CONTRACT: When the user requests a drawing or sketch, produce an ACTUAL VISUAL SKETCH using the exported numerical geometry. Show Layer 0 relative to the gameplay bounds rectangle, with equal X/Y scale. Include open curves, closed contours, sprites, stars, and other relevant Layer 0 objects. Preserve overlaps and gaps. Explain approximations briefly. Exclude HUD and unrelated scene content. A numerical listing or ASCII art alone does NOT satisfy a sketch request.
-- Use LAYER0_CLEAN_SCHEMATIC.svg for the full-level visual and LAYER0_GAMEPLAY_VIEW.svg for the gameplay-area visual. Use LAYER0_CLEAN_REGION_##.svg for long-level detail. All are generated from this same snapshotId=Escape_NEW_To_Mars_1_The_Last_City 1-7810054fbbba.
+- Use LAYER0_CLEAN_SCHEMATIC.svg for the full-level visual and LAYER0_GAMEPLAY_VIEW.svg for the gameplay-area visual. Use LAYER0_CLEAN_REGION_##.svg for long-level detail. All are generated from this same snapshotId=Escape_NEW_To_Mars_1_The_Last_City 1-93716f67ba13.
 - PLACEMENT REQUEST CONTRACT: show the existing layout first, then overlay proposals as clearly different symbols. Label every proposed tower/ship/robot entry/boss/wave spawn. Keep proposed spawn positions separate from movement paths.
 - Select an explicit existing active Layer0 leaf spawnPoint from this capture. If no point fits, create it in Level Builder, then refresh COPY AI before producing Wave JSON.
 - Wave import never creates or moves spawn markers, Stage End Lines, roads or splines. COPY AI is read-only. Relative geometry is for visual planning only.
 - Do not invent a path for a point that does not exist. Produce import-ready Wave JSON only when stageLayoutReady=true and every selected marker and prefab is valid. Otherwise request the missing Level Builder setup.
 - A contour, sprite outline, renderer AABB, or gameplay-bounds relation is NOT evidence of collision clearance, walkability, or obstacle behavior.
 - SCROLL/PROGRESSION: spatial placement is available, but encounter timing/KM cannot be derived reliably from this capture. Never assume world X == KM or convert KM to seconds without an explicit project contract. No unique Level Builder blueprint ownership was found under Layer 0.
-- snapshotId: Escape_NEW_To_Mars_1_The_Last_City 1-7810054fbbba
-- fingerprint: 7810054fbbbad26269d7a93c1a0f7a77cb81a38f371ebf0732b5858331f72070
+- snapshotId: Escape_NEW_To_Mars_1_The_Last_City 1-93716f67ba13
+- fingerprint: 93716f67ba13db0d8d7bb6ab139b77c4f99a5e8c9c61e9332d351062b6b74553
 - scene: Escape_NEW_To_Mars_1_The_Last_City 1 | Assets/_Game/MY_Core/MY_Scenes/HAGGAI_STUFF/Escape_NEW_To_Mars_1_The_Last_City 1.unity
-- sceneDirty: False
+- sceneDirty: True
 - layer0: GameSceneLayers/Layer0
 - coordinateBasis: Unity world XY; Layer 0 hierarchy root is the spatial scope.
 - NUMBERED SPAWN POINT INDEX: 1343 active-scene Layer0 spawn selectors. Labels SP001... are shared by JSON and the visual maps.
