@@ -33,3 +33,5 @@ test('track preview handles closed roads and invalid geometry without fabricatin
 test('lab requires a valid explicit-track distance before adding a wave and offers near-road filtering',()=>{const s=fs.readFileSync(path.join(__dirname,'../designer-ai/v2/index.html'),'utf8');assert.match(s,/validateTrackPreview\(selected/);assert.match(s,/nearRoadMarkers/);assert.match(s,/id="nearRoad"/);});
 
 test('levels are listed newest publish first',()=>{const levels=[{id:'a'},{id:'b'},{id:'c'}];assert.deepEqual(M.newestFirst(levels,[{date:'2026-12-01T00:00:00Z'},null,{date:'2026-12-22T00:00:00Z'}]).map(l=>l.id),['c','a','b']);assert.deepEqual(M.newestFirst(levels,[null,null,null]).map(l=>l.id),['a','b','c']);});
+
+test('level cards use the exact Unity scene name from the capture',()=>{const l={id:'grad_33'};const info=M.manifestInfo(l,{waveContract:M.contract,captureId:'cap',capturePath:'designer-ai/copy-ai/grad_33/STACK/cap',snapshotId:'s',files:[],sceneName:'GRAD_33 '});assert.equal(info.sceneName,'GRAD_33');});

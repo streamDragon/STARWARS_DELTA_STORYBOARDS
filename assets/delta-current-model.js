@@ -13,7 +13,7 @@ function validateLevels(config){
 function manifestInfo(level,m){
  const prefix='designer-ai/copy-ai/'+level.id+'/STACK/';
  if(m?.waveContract!==contract||typeof m.captureId!=='string'||!/^[a-z0-9_-]+$/i.test(m.captureId)||m.capturePath!==prefix+m.captureId.toLowerCase()||!m.snapshotId||!Array.isArray(m.files))throw Error('Invalid current manifest');
- return {readyHint:m.stageLayoutReady===true,date:m.createdUtc,waves:m.waveCount};
+ return {readyHint:m.stageLayoutReady===true,date:m.createdUtc,waves:m.waveCount,sceneName:typeof m.sceneName==='string'?m.sceneName.trim():''};
 }
 // Newest publish first; levels without a readable date keep their order at the end.
 function newestFirst(levels,hints){const time=i=>Date.parse(hints[i]?.date)||-Infinity;return levels.map((l,i)=>({l,i})).sort((a,b)=>time(a.i)===time(b.i)?a.i-b.i:time(b.i)-time(a.i)).map(x=>x.l);}
