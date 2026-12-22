@@ -65,7 +65,7 @@ function activeShips(w,t){
  for(let i=0;i<count;i++){
   const at=start+i*interval,age=t-at;
   if(age<0||age>duration)continue;
-  const individual={...w,at,teleportDelay:0,loop:closed?w.loop:'Once'};
+  const individual={...w,at,teleportDelay:0,loop:closed||w.patrol===true?w.loop:'Once'};
   result.push({index:i,at,position:position(individual,t)});
  }
  return result;

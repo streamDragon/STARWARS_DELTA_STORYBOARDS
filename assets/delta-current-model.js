@@ -70,9 +70,68 @@ function parseWavePlan(context){
   const text=k=>(new RegExp('(?:^|\\s)'+k+'=(?:"([^"]*)"|(\\S+))').exec(l)||[]).slice(1).find(x=>x!==undefined)??null;
   const num=k=>{const v=text(k),n=Number(v);return v!==null&&Number.isFinite(n)?n:null;};
   const between=(a,b)=>{const m=new RegExp('\\s'+a+'=(.*?)\\s'+b+'=').exec(l);return m?m[1]:null;};
-  waves.push({number:waves.length+1,stage,start:num('kmStart'),enemy:between('enemy','(?:weapon|boss)'),count:num('count'),type:text('spawnType'),boss:/\sboss=True\b/.test(l),speed:num('speed'),interval:num('interval'),x:num('spawnX'),y:num('spawnY'),route:text('route'),launches:[...l.matchAll(/ launches="([^"]*)"/g)].map(m=>m[1])});
+  waves.push({number:waves.length+1,stage,entry:text('spatialEntry'),movesAs:text('movesAs'),teleport:num('teleportSeconds'),title:text('title'),road:text('road'),roadDirection:num('roadDirection'),roadBehavior:text('roadBehavior'),pingPongDistance:num('pingPongDistance'),pingPongSeconds:num('pingPongSeconds'),start:num('kmStart'),enemy:between('enemy','(?:weapon|boss)'),count:num('count'),type:text('spawnType'),boss:/\sboss=True\b/.test(l),speed:num('speed'),interval:num('interval'),x:num('spawnX'),y:num('spawnY'),route:text('route'),launches:[...l.matchAll(/ launches="([^"]*)"/g)].map(m=>m[1])});
  }
  return waves;
+}
+// Level units per second. Unity's KM is seconds of scrolling: KM = distance to the entry line / scroll speed.
+// Written by newer exports; otherwise derived from the exported waves, and only when they all agree.
+function scrollSpeed(context,waves,bounds){
+ const m=/^worldScrollVelocityX=(-?[\d.]+)\s*$/m.exec(String(context||''));
+ if(m)return Number(m[1])<0?-Number(m[1]):null;
+ const inset={Edge:0,Inside:.2,Deep:.4},width=bounds.maxX-bounds.minX;
+ const found=waves.filter(w=>w.x!==null&&w.start>1&&w.entry in inset).map(w=>(w.x-bounds.maxX+inset[w.entry]*width)/w.start).sort((a,b)=>a-b);
+ if(!found.length||found[0]<=0||found.at(-1)-found[0]>.05*found[0])return null;
+ return found[Math.floor(found.length/2)];
+}
+const lengths=q=>{const out=[0];for(let i=1;i<q.length;i++)out.push(out[i-1]+Math.hypot(q[i].x-q[i-1].x,q[i].y-q[i-1].y));return out;};
+// The part of a captured road that a unit drives: from the point nearest its spawn, in its authored direction.
+function roadRoute(road,x,y,direction,limit=Infinity){
+ let q=(road?.sampledWorldPoints||[]).filter(pos);if(q.length<2)return null;
+ if(direction<0)q=[...q].reverse();
+ let best=null;
+ for(let i=0;i<q.length-1;i++){const a=q[i],dx=q[i+1].x-a.x,dy=q[i+1].y-a.y,d=dx*dx+dy*dy,t=d?Math.max(0,Math.min(1,((x-a.x)*dx+(y-a.y)*dy)/d)):0,p={x:a.x+t*dx,y:a.y+t*dy},far=Math.hypot(p.x-x,p.y-y);if(!best||far<best.far)best={far,i,p};}
+ const out=[best.p];let left=limit;
+ for(let i=best.i+1;i<q.length&&left>0;i++){const a=out.at(-1),d=Math.hypot(q[i].x-a.x,q[i].y-a.y);if(d<1e-6)continue;const t=Math.min(1,left/d);out.push({x:a.x+(q[i].x-a.x)*t,y:a.y+(q[i].y-a.y)*t});left-=d;}
+ return out.length>1?{points:out,far:best.far}:null;
+}
+// Everything playback needs, in level coordinates, for the shared LevelTimeline engine. Null when this capture cannot be played.
+function playback(b,waves){
+ const s=b.snapshot,g=s.gameplayBounds;
+ if(!pos(g?.worldMin)||!pos(g?.worldMax))return null;
+ const bounds={minX:g.worldMin.x,maxX:g.worldMax.x,minY:g.worldMin.y,maxY:g.worldMax.y},speed=scrollSpeed(b.context,waves,bounds);
+ if(!speed)return null;
+ const splines=new Map((b.splines.items||[]).map(i=>[leaf(i.path),i.curves?.[0]?.worldPoints]));
+ const stages=(stageWorldLines(s)||[]).map(l=>({name:l.name,x:l.worldX,at:(l.worldX-bounds.maxX)/speed}));
+ const items=[];
+ for(const w of waves){
+  if(w.x===null||w.y===null||w.start===null||w.speed===null)continue;
+  const kind=w.movesAs||w.type;if(kind==='Unsupported')continue;
+  const teleport=w.teleport||0,item={wave:w,at:w.start,teleportDelay:teleport,interval:teleport+(w.interval||0),count:w.count||0,speed:w.speed,spawn:{x:w.x,y:w.y},prediction:'spawn',loop:'Once',carried:true,motion:'unknown',trace:null};
+  const q=w.route?splines.get(w.route):null;
+  if(q?.length>1&&w.speed>0){
+   // The first knot sits on the spawn point; the route itself stays still while the level scrolls under it.
+   item.path=q.map(p=>({x:p.x-q[0].x+w.x,y:p.y-q[0].y+w.y}));item.prediction='spline';item.motion='spline';
+   const at=lengths(item.path);item.trace=item.path.map((p,i)=>({x:p.x+speed*at[i]/w.speed,y:p.y}));
+  }else if(kind==='PositionSpriteShapeTrack'){
+   const roads=(s.roads||[]).filter(r=>r.isRobotRoad),road=w.road?roads.find(r=>r.roadId===w.road||r.id===w.road):roads.map(r=>({r,d:roadDistance(w,r)})).filter(x=>x.d!==null&&x.d<=defaultTrackAttachDistance).sort((a,b)=>a.d-b.d)[0]?.r;
+   const patrol=w.roadBehavior==='PingPong',limit=patrol?Math.min(w.pingPongDistance>0?w.pingPongDistance:Infinity,w.pingPongSeconds>0?w.pingPongSeconds*w.speed:Infinity):Infinity;
+   const route=w.roadBehavior==='ChasePlayer'?null:roadRoute(road,w.x,w.y,w.roadDirection??1,limit);
+   item.carried=false;item.lifetime=1e6;
+   if(route&&w.speed>0){item.path=item.trace=route.points;item.prediction='spline';item.motion='road';if(patrol){item.patrol=true;item.loop='PingPong';}else delete item.lifetime;}
+  }else if(w.boss||kind==='BossAnchor'){item.motion='boss';item.lifetime=Math.max(15,(stages.find(x=>x.name===w.stage)?.at??0)-w.start);}
+  items.push(item);
+ }
+ const last=Math.max(0,...items.map(i=>i.at+Math.max(1,i.count)*i.interval+5)),end=Math.max(1,stages.at(-1)?.at||0,last);
+ return {bounds,speed,stages,items,end};
+}
+// Ships at one moment. State depends only on t, so going backward gives exactly the earlier state.
+function shipsAt(play,item,t,engine){
+ const left=play.bounds.minX+play.speed*t,right=play.bounds.maxX+play.speed*t;
+ return engine.activeShips(item,t).map(s=>{
+  const x=s.position.x+(item.carried?play.speed*(t-s.at):0),y=s.position.y;
+  return {index:s.index,x,y,inside:x>=left&&x<=right&&y>=play.bounds.minY&&y<=play.bounds.maxY};
+ }).filter(s=>s.x>=left-12);
 }
 // World rectangle of LAYER0_ART_VIEW.jpg, written by Unity into the same capture's COPY AI text.
 function artFrame(context){
@@ -151,5 +210,5 @@ function catalog(bundle){
 function filtered(rows,kind,q){const tokens=String(q||'').toLowerCase().trim().split(/\s+/).filter(Boolean);return rows.filter(x=>(!kind||kind==='all'||x.kind===kind)&&tokens.every(t=>(x.label+' '+x.path+' '+x.detail).toLowerCase().includes(t)));}
 const levelBuilderReference=Object.freeze({"catalogPath":"designer-ai/v2/MY2D_CATALOG.json","domain":"LevelBuilder","scope":"Separate native-QA placement reference; not wave prefab catalog","require":"Use only placement=true with exact assetId and allowed roles, cross-checked against target scene REQUEST.liveLevelBuilderCatalog; do not emit these assets as waves."});
 function prompt(level,bundle){if(!bundle?.ready)throw Error('Stage End Lines required');const base='https://raw.githubusercontent.com/streamDragon/STARWARS_DELTA_STORYBOARDS/main/';return ['STARWARS_DELTA — '+level.title,'Verified snapshot: '+bundle.manifest.snapshotId,'Use only the exact immutable STACK capture below. Do not use old catalogs or invent paths.','Read '+base+'designer-ai/v2/IMPORT_CONTRACT.json',...Object.entries(bundle.sources).filter(([k])=>k!=='manifest').map(([k,p])=>k+': '+base+p),'Use SpatialAuto, Auto, exact active Layer0 spawnPoint, prefab-derived movement, real splines and existing Stage End Lines. Omit stageIndex and kmStart; Unity assigns and sorts. Validate in Unity before import.','For Humanity use only the separately identified component-derived catalog; choose the prefab-authored movement route and explicit passengerCount. Do not treat a rescue vehicle as an enemy or claim rescue runtime acceptance.','Optional, separate Level Builder reference for effects and water: '+base+levelBuilderReference.catalogPath,levelBuilderReference.require,'MY_2D is not part of the level snapshot, and must not add fields to Reverse Wave JSON. Read native QA/projection timestamps; validate placements separately in Unity.'].join('\n');}
-return {contract,categories,validateLevels,newestFirst,manifestInfo,parseWaveCatalog,humanityFields,activeSpawns,artFrame,artOverlay,stageWorldLines,roadDistance,trackPreview,validateTrackPreview,defaultTrackAttachDistance,activeEffects,filterSpawns,catalog,filtered,prompt,levelBuilderReference,leaf,parseWavePlan};
+return {contract,categories,validateLevels,newestFirst,manifestInfo,parseWaveCatalog,humanityFields,activeSpawns,artFrame,artOverlay,stageWorldLines,roadDistance,trackPreview,validateTrackPreview,defaultTrackAttachDistance,activeEffects,filterSpawns,catalog,filtered,prompt,levelBuilderReference,leaf,parseWavePlan,scrollSpeed,roadRoute,playback,shipsAt};
 });

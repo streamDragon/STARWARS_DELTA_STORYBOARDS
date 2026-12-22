@@ -8,19 +8,21 @@ const state=(text,kind='pending')=>{$('status').textContent=text;$('status').dat
 const badge=(l,text,kind)=>{const b=buttons.get(l.id)?.badge;if(b){b.textContent=text;b.dataset.state=kind;}};
 const when=v=>{const d=new Date(v);return Number.isFinite(d.getTime())?'עודכן '+new Intl.DateTimeFormat('he-IL',{dateStyle:'short',timeStyle:'short',timeZone:'Asia/Jerusalem'}).format(d):'Manifest נמצא';};
 function href(path){return new URL(path,document.baseURI).href;}
-function reset(){bundle=null;rows=[];capture='';$('mapBox').replaceChildren(node('p','המפה תופיע לאחר אימות החבילה.','muted'));$('metrics').replaceChildren();$('sources').replaceChildren();$('stages').replaceChildren();$('stageDetails').hidden=true;$('checks').replaceChildren();$('groups').replaceChildren();$('mapToggles').hidden=true;$('wavesPanel').hidden=true;$('waveRows').replaceChildren();$('copyAi').disabled=true;$('manualCopy').hidden=true;$('captureTime').textContent='';}
+let player=null;
+function reset(){player?.stop();player=null;$('player').hidden=true;$('playNote').hidden=true;bundle=null;rows=[];capture='';$('mapBox').replaceChildren(node('p','המפה תופיע לאחר אימות החבילה.','muted'));$('metrics').replaceChildren();$('sources').replaceChildren();$('stages').replaceChildren();$('stageDetails').hidden=true;$('checks').replaceChildren();$('groups').replaceChildren();$('mapToggles').hidden=true;$('wavesPanel').hidden=true;$('waveRows').replaceChildren();$('copyAi').disabled=true;$('manualCopy').hidden=true;$('captureTime').textContent='';}
 async function json(path){const r=await fetch(path,{cache:'no-store'});if(!r.ok)throw Error(path+' HTTP '+r.status);return r.json();}
 function metric(label,value){const d=node('div',undefined,'metric');d.append(node('b',String(value)),node('span',label));$('metrics').append(d);}
 function link(label,path){const a=node('a',label);a.href=href(path);a.target='_blank';a.rel='noopener';return a;}
 async function copy(text,message){try{await navigator.clipboard.writeText(text);if(message)message.textContent='הועתק';}catch{if(message)message.textContent='העתקה אוטומטית אינה זמינה. העתיקו מהתיבה.';$('manualCopy').value=text;$('manualCopy').hidden=false;$('manualCopy').focus();$('manualCopy').select();}}
 // The real picture with this capture's spawn points on it. It scrolls along the whole level.
-function artMap(l,b,frame,fallback,waves=[]){
- const W=frame.maxX-frame.minX,H=frame.maxY-frame.minY,NS='http://www.w3.org/2000/svg';
+function artMap(l,b,frame,fallback,waves=[],play=null){
+ // The level can continue past the picture, up to its last End Line.
+ const right=Math.max(frame.maxX,...(play?.stages||[]).map(s=>s.x+3)),W=right-frame.minX,H=frame.maxY-frame.minY,NS='http://www.w3.org/2000/svg';
  const el=(tag,attrs,text)=>{const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(text!==undefined)e.textContent=text;return e;};
  const X=x=>(x-frame.minX).toFixed(2),Y=y=>(frame.maxY-y).toFixed(2),pts=a=>a.map(p=>X(p.x)+','+Y(p.y)).join(' ');
  const wrap=node('div',undefined,'art-map'),scroll=node('div',undefined,'art-scroll'),info=node('p','גללו לצדדים לכל אורך הרמה. לחיצה על נקודה מציגה את הפרטים שלה. אדום = מוצק, תכלת = רובוטים, כתום = אנושות.','small');
  const svg=el('svg',{viewBox:'0 0 '+W+' '+H,role:'img','aria-label':l.title+' — תמונת הרמה עם נקודות Spawn'});svg.style.aspectRatio=W+'/'+H;
- const art=el('image',{href:href(b.sources.artView),width:W,height:H,preserveAspectRatio:'none'});art.addEventListener('error',()=>$('mapBox').replaceChildren(fallback));svg.append(art);
+ const art=el('image',{href:href(b.sources.artView),width:frame.maxX-frame.minX,height:H,preserveAspectRatio:'none'});art.addEventListener('error',()=>$('mapBox').replaceChildren(fallback));svg.append(art);
  const o=M.artOverlay(b.snapshot,frame);
  for(const c of o.solids)svg.append(el('polygon',{points:pts(c.points),class:'solid'}));
  for(const r of o.roads){svg.append(el('polyline',{points:pts(r.points),class:'road '+r.kind}));const m=r.points[Math.floor(r.points.length/2)];svg.append(el('text',{x:X(m.x),y:(frame.maxY-m.y-1).toFixed(2),class:'road-name '+r.kind},r.kind==='humanity'?'כביש אנושות':r.kind==='robot'?'מסלול רובוטים':r.name));}
@@ -29,8 +31,64 @@ function artMap(l,b,frame,fallback,waves=[]){
  // Waves that start at the same point share one marker, so their numbers never cover each other.
  const starts=new Map();for(const w of waves)if(w.x!==null&&w.y!==null&&w.x>=frame.minX&&w.x<=frame.maxX&&w.y>=frame.minY&&w.y<=frame.maxY){const k=w.x+','+w.y;starts.set(k,[...(starts.get(k)||[]),w]);}
  for(const list of starts.values()){const p=list[0],g=el('g',{class:'wave-start'+(list.some(w=>w.boss)?' boss':'')});g.append(el('circle',{cx:X(p.x),cy:Y(p.y),r:1.3}),el('text',{x:X(p.x),y:(frame.maxY-p.y+.45).toFixed(2)},list.length>2?list[0].number+'+'+(list.length-1):list.map(w=>w.number).join(',')));g.addEventListener('click',()=>{info.textContent=list.map(w=>'גל '+w.number+' · '+w.enemy+' × '+w.count).join(' | ');});svg.append(g);}
- scroll.append(svg);wrap.append(scroll,info);return wrap;
+ scroll.append(svg);wrap.append(scroll,info);if(play)player=mountPlayer(play,{svg,scroll,el,X,Y,pts,info,W,H,frame});return wrap;
 }
+const clock=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+const color=n=>'hsl('+(n*137.5%360).toFixed(0)+' 90% 66%)';
+// Playback on the level picture itself: the yellow gameplay rectangle travels along the level and the waves follow the same clock.
+function mountPlayer(play,{svg,scroll,el,X,Y,pts,info,W,H,frame}){
+ const B=play.bounds,range=$('playTime'),button=$('playButton'),rate=$('playRate'),bw=B.maxX-B.minX,bh=B.maxY-B.minY;
+ let t=0,playing=false,last=0,raf=0;
+ for(const s of play.stages)svg.append(el('line',{x1:X(s.x),x2:X(s.x),y1:0,y2:H,class:'stage-line'}),el('text',{x:X(s.x-.8),y:2.6,class:'stage-name'},'סוף '+s.name));
+ const traces=new Map();
+ for(const i of play.items)if(i.trace){const p=el('polyline',{points:pts(i.trace),class:'trace',stroke:color(i.wave.number)});traces.set(i,p);svg.append(p);}
+ const rect=el('g',{class:'play-rect'}),grip=el('rect',{x:0,y:0,width:bw,height:bh,class:'grip'}),tab=el('g',{class:'grip-tab'});
+ tab.append(el('rect',{x:bw/2-7,y:-1.6,width:14,height:3.2,rx:1.6}),el('text',{x:bw/2,y:.55},'◀ גרירה ▶'));
+ rect.append(el('rect',{x:0,y:0,width:bw,height:bh,class:'edge'}),grip,tab);
+ const ships=el('g',{class:'ships'});svg.append(ships,rect);
+ const rowOf=n=>$('waveRows').querySelector('tr[data-wave="'+n+'"]');
+ const label=w=>w.title||(w.enemy||'').replace(/_/g,' ');
+ const how={spline:'נע על Spline',road:'נוסע על מסלול',boss:'בוס: מוצג בנקודת הכניסה עד סוף השלב, התנועה והקרב נקבעים במשחק',unknown:'מוצג בנקודת הכניסה בלבד, התנועה נקבעת במשחק'};
+ const pool=[];
+ // One reusable marker per ship on screen, so playing does not rebuild the picture every frame.
+ function marker(k){
+  if(!pool[k]){const g=el('g',{class:'ship'}),ring=el('circle',{r:3.1,class:'mother'}),dot=el('circle',{r:1.7}),text=el('text',{y:.5});g.append(ring,dot,text);g.addEventListener('click',()=>{const i=pool[k].item,w=i.wave;info.textContent='גל '+w.number+' · '+label(w)+' · '+(w.enemy||'').replace(/_/g,' ')+' × '+w.count+' · מהירות '+w.speed+' · '+how[i.motion]+(w.launches.length?' · משגר '+w.launches.join(', '):'');});ships.append(g);pool[k]={g,ring,dot,text};}
+  return pool[k];
+ }
+ function follow(){const k=scroll.scrollWidth/W;scroll.scrollLeft=(B.minX+play.speed*t+bw/2-frame.minX)*k-scroll.clientWidth/2;}
+ function draw(){
+  const shift=play.speed*t;let n=0,inside=0;const live=[];
+  rect.setAttribute('transform','translate('+(B.minX+shift-frame.minX).toFixed(3)+' '+(frame.maxY-B.maxY).toFixed(3)+')');
+  for(const i of play.items){
+   const list=M.shipsAt(play,i,t,LevelTimeline),w=i.wave,on=list.length>0||(t>=i.at&&t<i.at+Math.max(1,i.count)*i.interval);
+   traces.get(i)?.classList.toggle('on',on);rowOf(w.number)?.classList.toggle('live',on);if(on)live.push(w);
+   for(const s of list){const m=marker(n++);m.item=i;m.g.style.display='';m.g.setAttribute('transform','translate('+X(s.x)+' '+Y(s.y)+')'+(w.boss?' scale(2)':''));m.g.classList.toggle('out',!s.inside);m.g.classList.toggle('still',i.motion==='boss'||i.motion==='unknown');m.dot.setAttribute('fill',color(w.number));m.ring.style.display=w.launches.length?'':'none';m.text.textContent=w.number;if(s.inside)inside++;}
+  }
+  for(let k=n;k<pool.length;k++)pool[k].g.style.display='none';
+  range.value=t;button.textContent=playing?'⏸ השהיה':'▶ נגן';
+  const stage=play.stages.find(s=>t<s.at)||play.stages.at(-1),next=play.items.filter(i=>i.at>t).sort((a,b)=>a.at-b.at)[0];
+  $('playClock').textContent=clock(t)+' / '+clock(play.end);
+  $('playNow').textContent=(stage?stage.name+' · ':'')+'ק״מ '+t.toFixed(1)+' · '+inside+' אויבים ורכבים במלבן'+(live.length?' · עכשיו: '+live.map(w=>w.number+' '+label(w)).join(', '):'')+(next?' · הבא: '+next.wave.number+' '+label(next.wave)+' בעוד '+Math.ceil(next.at-t)+' שנ׳':' · אין גלים נוספים');
+ }
+ function go(v,move=true){t=Math.max(0,Math.min(play.end,v));draw();if(move)follow();}
+ function stop(){playing=false;cancelAnimationFrame(raf);}
+ function tick(now){if(!playing)return;const step=last?Math.min(.25,(now-last)/1000)*Number(rate.value):0;last=now;if(t+step>=play.end)stop();go(t+step);if(playing)raf=requestAnimationFrame(tick);}
+ button.onclick=()=>{if(playing){stop();draw();return;}if(t>=play.end)t=0;playing=true;last=0;raf=requestAnimationFrame(tick);draw();};
+ $('playRestart').onclick=()=>{stop();go(0);};
+ $('playBack').onclick=()=>{stop();go(t-5);};$('playForward').onclick=()=>{stop();go(t+5);};
+ range.max=play.end;range.oninput=()=>{stop();go(Number(range.value));};
+ let grab=null;
+ for(const handle of [grip,tab]){
+  handle.addEventListener('pointerdown',e=>{stop();grab=e.clientX;handle.setPointerCapture(e.pointerId);e.preventDefault();});
+  handle.addEventListener('pointermove',e=>{if(grab===null)return;const units=(e.clientX-grab)/(scroll.scrollWidth/W);grab=e.clientX;go(t+units/play.speed);});
+  for(const end of ['pointerup','pointercancel'])handle.addEventListener(end,()=>{grab=null;draw();});
+ }
+ $('player').hidden=false;
+ // Shown once the rows and the picture are in the page: the whole rectangle fits the visible width.
+ function fit(){svg.style.height=Math.max(220,Math.min(Math.max(430,innerHeight*.56),scroll.clientWidth/(bw+4)*H))+'px';follow();}
+ return {stop,go,fit,items:play.items};
+}
+addEventListener('resize',()=>player?.fit());
 const toggles=[...document.querySelectorAll('#mapToggles input')];
 function applyToggles(){for(const t of toggles)$('mapBox').classList.toggle('hide-'+t.dataset.hide,!t.checked);}
 toggles.forEach(t=>t.onchange=applyToggles);
@@ -43,7 +101,7 @@ function renderChecks(b){
  add(roads?'ok':'note',roads?roads+' מסלולי SpriteShape':'אין מסלולי SpriteShape לרובוטים ולאוטובוסים');
  add(s.waveCount?'ok':'note',s.waveCount?s.waveCount+' גלים':'עוד אין גלים');
 }
-const motion={Spline:'מסלול קבוע',NavMesh:'רודף אחרי השחקן',Chase:'רודף אחרי השחקן',BossAnchor:'נקודת עיגון',Bouncy:'קופץ',PositionSpriteShapeTrack:'מסילה'};
+const motion={Spline:'מסלול קבוע',NavMesh:'רודף אחרי השחקן',Chase:'רודף אחרי השחקן',BossAnchor:'נקודת עיגון',Bouncy:'קופץ',PositionSpriteShapeTrack:'מסלול SpriteShape',Unsupported:'לא נתמך: Unity לא ייצור אותו'};
 const seconds=n=>Number(n.toFixed(1)).toString();
 // The waves in play order. A detail that this capture does not hold is shown as missing, never guessed.
 function renderWaves(waves){
@@ -51,11 +109,13 @@ function renderWaves(waves){
  let stage=null;
  for(const w of waves){
   if(w.stage!==stage){stage=w.stage;const tr=node('tr',undefined,'stage-row'),td=node('td',stage);td.colSpan=7;tr.append(td);$('waveRows').append(tr);}
-  const tr=node('tr',undefined,w.boss?'boss':''),enemy=node('td',(w.enemy||'—').replace(/_/g,' '));enemy.dir='ltr';
+  const tr=node('tr',undefined,w.boss?'boss':'');tr.dataset.wave=w.number;const item=player?.items.find(i=>i.wave===w);if(item){tr.classList.add('jump');tr.title='מעבר לגל הזה במפה';tr.onclick=()=>{player.stop();player.go(item.at+item.teleportDelay+1);$('mapBox').scrollIntoView({block:'nearest'});};}
+  const enemy=node('td',(w.enemy||'—').replace(/_/g,' '));enemy.dir='ltr';
+  if(w.title&&w.title!==w.enemy)enemy.prepend(node('strong',w.title,'wave-title'));
   if(w.boss)enemy.append(node('span','בוס','badge'));
   for(const x of w.launches)enemy.append(node('span','משגר: '+x,'small muted launch'));
-  const last=w.start!==null&&w.count>1&&w.interval!==null?' עד '+seconds(w.start+(w.count-1)*w.interval):'';
-  tr.append(node('td',String(w.number)),node('td',w.start===null?'—':seconds(w.start)+last),enemy,node('td',w.count===null?'—':String(w.count)),node('td',w.speed===null?'—':String(w.speed)),node('td',(motion[w.type]||w.type||'—')+(w.route?' · '+w.route:'')),node('td',w.x===null?'—':'X '+w.x+' · Y '+w.y));
+  const last=w.start!==null&&w.count>1&&w.interval!==null?' עד '+seconds(w.start+(w.count-1)*(w.interval+(w.teleport||0))):'';
+  tr.append(node('td',String(w.number)),node('td',w.start===null?'—':seconds(w.start)+last),enemy,node('td',w.count===null?'—':String(w.count)),node('td',w.speed===null?'—':String(w.speed)),node('td',(motion[w.movesAs||w.type]||w.movesAs||w.type||'—')+(w.route?' · '+w.route:'')),node('td',w.x===null?'—':'X '+w.x+' · Y '+w.y));
   $('waveRows').append(tr);
  }
  $('wavesCount').textContent=waves.length+' גלים';
@@ -85,9 +145,12 @@ function readyUI(l,b){
  bundle=b;capture=b.manifest.captureId;rows=M.catalog(b);const waves=M.parseWavePlan(b.context);const s=b.snapshot,c=M.parseWaveCatalog(b.context);
  const d=new Date(b.manifest.createdUtc);$('captureTime').textContent=Number.isFinite(d.getTime())?new Intl.DateTimeFormat('he-IL',{dateStyle:'short',timeStyle:'short',timeZone:'Asia/Jerusalem'}).format(d)+' · ישראל':'';
  const img=node('img');img.alt=l.title+' — מפת Unity מאומתת';img.src=href(b.sources.map);img.decoding='async';$('mapBox').replaceChildren(img);
- const frame=b.sources.artView?M.artFrame(b.context):null;
- if(frame){$('mapBox').replaceChildren(artMap(l,b,frame,img,waves));$('mapToggles').hidden=false;applyToggles();}
+ const frame=b.sources.artView?M.artFrame(b.context):null,play=frame?M.playback(b,waves):null;
+ if(frame){$('mapBox').replaceChildren(artMap(l,b,frame,img,waves,play));$('mapToggles').hidden=false;applyToggles();}
  renderChecks(b);renderWaves(waves);renderGroups();
+ const missing=waves.length-(play?.items.length||0);
+ if(player){player.fit();player.go(0);}
+ $('playNote').hidden=!!player&&!missing;$('playNote').textContent=player?missing+' גלים לא מוצגים בניגון: חסרים להם נתוני כניסה או מהירות בפרסום הזה.':'הניגון יופיע אחרי COPY AI חדש מ־Unity: בפרסום הזה חסרים מהירות הגלילה, נקודות הכניסה או תמונת הרמה.';
  img.onerror=()=>{$('mapBox').replaceChildren(node('p','תצוגת המפה לא נטענה. פתחו את קישור המפה המקורית.','muted'));};
  metric('גלים',s.waveCount);metric('Spawn פעיל',M.activeSpawns(s).length);metric('Stages',(s.stageLines||[]).length);metric('Splines',(b.splines.items||[]).length);metric('אויבים / בוסים',c.enemies.length);metric('Humanity',c.humanity.length);metric('PowerUps',c.pickups.length);metric('מסילות',(s.roads||[]).length);metric('אפקטים פעילים',M.activeEffects(s).length);
  for(const [k,label] of [['artView','תמונת הרמה'],['map','מפת משחק'],['cleanMap','מפה נקייה'],['spawnGrid','Spawn Grid'],['splinePreview','אטלס Splines'],['splines','אינדקס Splines'],['nav','אינדקס NAV'],['snapshot','Snapshot JSON'],['context','COPY AI TXT'],['manifest','Manifest']])if(b.sources[k])$('sources').append(link(label,b.sources[k]));
