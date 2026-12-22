@@ -42,13 +42,19 @@ function renderChecks(b){
  add(roads?'ok':'note',roads?roads+' מסלולי SpriteShape':'אין מסלולי SpriteShape לרובוטים ולאוטובוסים');
  add(s.waveCount?'ok':'note',s.waveCount?s.waveCount+' גלים':'עוד אין גלים');
 }
+// One short, readable line per asset. Full technical details stay in the search view.
+function groupDetail(x){
+ if(x.kind==='humanity')return x.detail.includes('SpriteShapeTrack')?'נוסע על מסלול SpriteShape':x.detail.includes('Spline')?'נוסע על Spline':'';
+ if(x.kind==='enemy')return x.detail.split(' · ')[0];
+ return '';
+}
 // Closed groups with a count; the rows are created only when a group is opened.
 function renderGroups(){
  for(const kind of ['enemy','humanity','powerup','spline','nav','road','effect','sprite']){
   const items=rows.filter(x=>x.kind===kind);if(!items.length)continue;
   const box=node('details',undefined,'fold'),head=node('summary',M.categories[kind]);head.append(node('span',String(items.length),'count'));box.append(head);
   box.addEventListener('toggle',()=>{if(!box.open||box.dataset.filled)return;box.dataset.filled='1';const list=node('ul',undefined,'asset-list');
-   for(const x of items){const li=node('li'),name=node('div'),copyButton=node('button','העתקה');name.append(node('strong',x.label));if(x.detail)name.append(node('span',x.detail,'small muted'));copyButton.onclick=async()=>{await copy(x.path);copyButton.textContent='הועתק';setTimeout(()=>{copyButton.textContent='העתקה';},1500);};li.append(name,copyButton);list.append(li);}
+   for(const x of items){const li=node('li');li.append(node('strong',x.label));const text=groupDetail(x);if(text)li.append(node('span',text,'small muted'));list.append(li);}
    box.append(list);});
   $('groups').append(box);
  }
@@ -64,7 +70,7 @@ function readyUI(l,b){
  metric('גלים',s.waveCount);metric('Spawn פעיל',M.activeSpawns(s).length);metric('Stages',(s.stageLines||[]).length);metric('Splines',(b.splines.items||[]).length);metric('אויבים / בוסים',c.enemies.length);metric('Humanity',c.humanity.length);metric('PowerUps',c.pickups.length);metric('מסילות',(s.roads||[]).length);metric('אפקטים פעילים',M.activeEffects(s).length);
  for(const [k,label] of [['artView','תמונת הרמה'],['map','מפת משחק'],['cleanMap','מפה נקייה'],['spawnGrid','Spawn Grid'],['splinePreview','אטלס Splines'],['splines','אינדקס Splines'],['nav','אינדקס NAV'],['snapshot','Snapshot JSON'],['context','COPY AI TXT'],['manifest','Manifest']])if(b.sources[k])$('sources').append(link(label,b.sources[k]));
  const worldLines=M.stageWorldLines(s);for(const st of s.stageLines||[]){if(st){const line=worldLines?.find(x=>x.stageId===st.stageId);$('stages').append(node('li',(st.name||st.stageId||'Stage')+' · Local X='+st.endLocalX+(line?' · World X='+line.worldX.toFixed(2):' · ללא מיפוי World מאומת')+' · '+st.waveCount+' גלים'));}}$('stageDetails').hidden=!(s.stageLines||[]).length;
- $('lab').href='designer-ai/v2/index.html?level='+encodeURIComponent(l.id);$('lab').hidden=false;$('lab').textContent=b.ready?'מעבדת גלים':'מפה אינטראקטיבית · קריאה בלבד';$('copyAi').disabled=!b.ready;$('showCatalog').disabled=false;
+ $('lab').href='designer-ai/v2/index.html?level='+encodeURIComponent(l.id);$('lab').hidden=false;$('lab').textContent=b.ready?'מעבדת גלים':'מפה אינטראקטיבית · קריאה בלבד';$('copyAi').disabled=!b.ready;$('copyAi').hidden=!b.ready;$('showCatalog').disabled=false;
  $('authoringNote').textContent=b.ready?'אפשר לתכנן ולהעתיק ל־AI. Unity עדיין חייב לאמת את הייבוא.':'החבילה מאומתת לקריאה. צרו Stage End Lines ב־Unity ופרסמו COPY AI מחדש כדי לפתוח תכנון.';
  badge(l,b.ready?'מאומת':'קריאה בלבד',b.ready?'verified':'readonly');state((b.ready?'חבילה מאומתת · ':'חבילה מאומתת לקריאה בלבד · ')+b.manifest.snapshotId+(b.ready?'':' · '+(s.stageLayoutError||'חסרים Stage End Lines')),b.ready?'verified':'readonly');renderCatalog();
 }
