@@ -37,6 +37,7 @@
       "spatialBeforePadding",
       "splineName",
       "powerUpPrefabName",
+      "mlbPrefabName",
       "passengerCount",
       "trackRoadId",
       "trackBehavior",
@@ -94,8 +95,9 @@
       "speed": "Per-wave movement speed independent from level scroll and spawn cadence."
     },
     "weapons": {
-      "supported": false,
-      "rule": "Current source explicitly says weapons authored on prefab; do not emit mlbPath/mllPath or invented override fields."
+      "supported": true,
+      "field": "mlbPrefabName",
+      "rule": "Optional exact MLB/MLL name from the MLB / MLL WEAPON CATALOG in COPY AI TXT. Works for every unit in the wave, including robots, bosses and evacuation vehicles; prefab weapons stay. If the capture has no such catalog, publish COPY AI again. Do not emit mlbPath/mllPath or invented fields."
     },
     "powerups": {
       "field": "powerUpPrefabName",
