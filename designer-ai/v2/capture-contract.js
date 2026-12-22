@@ -3,7 +3,7 @@
 window.DeltaWaveCapture = (() => {
   const contract = "spatial-only-20261130";
   const manifestName = "LAYER0_COPY_AI_MANIFEST.json";
-  const names = {context:"COPY_AI_CONTEXT.txt",snapshot:"LAYER0_SPATIAL_SNAPSHOT.json",splines:"SPLINE_ATLAS_INDEX.json",nav:"NAV_ATLAS_INDEX.json",map:"LAYER0_GAMEPLAY_VIEW.svg",cleanMap:"LAYER0_CLEAN_SCHEMATIC.svg",spawnGrid:"LAYER0_RELATIVE_SPAWN_GRID.svg",splinePreview:"SPLINE_ATLAS_01.png"};
+  const names = {context:"COPY_AI_CONTEXT.txt",snapshot:"LAYER0_SPATIAL_SNAPSHOT.json",splines:"SPLINE_ATLAS_INDEX.json",nav:"NAV_ATLAS_INDEX.json",map:"LAYER0_GAMEPLAY_VIEW.svg",cleanMap:"LAYER0_CLEAN_SCHEMATIC.svg",spawnGrid:"LAYER0_RELATIVE_SPAWN_GRID.svg",splinePreview:"SPLINE_ATLAS_01.png",artView:"LAYER0_ART_VIEW.jpg"};
   async function response(root,path) {
     const r = await fetch(root+path,{cache:"no-store"});
     if (!r.ok) throw Error(path+" HTTP "+r.status);
@@ -46,7 +46,7 @@ window.DeltaWaveCapture = (() => {
        !context.includes("- snapshotId: "+m.snapshotId)||!context.includes("Wave contract: "+contract)||
        !map.includes(m.snapshotId)) throw Error("Capture identity mismatch");
     // All exposed optional assets must belong to this same verified package.
-    await Promise.all(["cleanMap","spawnGrid","splinePreview"].filter(key=>sources[key]).map(verifiedBytes));
+    await Promise.all(["cleanMap","spawnGrid","splinePreview","artView"].filter(key=>sources[key]).map(verifiedBytes));
     const levelKey=value=>typeof value==="string"?value.toLowerCase().replace(/[^a-z0-9]/g,""):"";
     if(!levelKey(snapshot.sceneName)||levelKey(snapshot.sceneName)!==levelKey(level.id))
       throw Error("Capture level mismatch");
