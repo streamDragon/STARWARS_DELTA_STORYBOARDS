@@ -1,0 +1,481 @@
+{
+ "planTitle": "The Last City: evacuation",
+ "waves": [
+  {
+   "id": "s1_firebirds_dive",
+   "displayName": "Fire birds dive",
+   "timingMode": "SpatialAuto",
+   "spatialEntry": "Deep",
+   "count": 5,
+   "healthOfEnemy": 3,
+   "spawn": {
+    "intervalSeconds": 0.8
+   },
+   "speed": 9,
+   "spawnType": "Auto",
+   "spawnPoint": "GlobalObjectId_V1-2-d5102c44ebf0dd347965bd22a34ce3bc-6277806353901110943-38915394",
+   "enemyPrefabName": "Assets/_Game/MY_Prefabs/EnemyPrefabs/ENEMY_SHIPS/FIRE_BIRD_enemy.prefab",
+   "spawnTeleportType": "None",
+   "mlbPrefabName": "MLB_Round",
+   "splineName": "Assets/_Game/MY_Splines/08_Sinusoidal_ThroughScreen/SP_ORIGIN_RTL_M30_SIN2_AMP_M.prefab"
+  },
+  {
+   "id": "s1_slicers_high",
+   "displayName": "Slicers from above",
+   "timingMode": "SpatialAuto",
+   "spatialEntry": "Deep",
+   "count": 4,
+   "healthOfEnemy": 3,
+   "spawn": {
+    "intervalSeconds": 0.9
+   },
+   "speed": 9,
+   "spawnType": "Auto",
+   "spawnPoint": "GlobalObjectId_V1-2-d5102c44ebf0dd347965bd22a34ce3bc-4179136828183035091-38915394",
+   "enemyPrefabName": "Assets/_Game/MY_Prefabs/EnemyPrefabs/ENEMY_SHIPS/My_Slicer_enemy.prefab",
+   "spawnTeleportType": "None",
+   "mlbPrefabName": "MLB_ReAngle",
+   "splineName": "Assets/_Game/MY_Splines/08_Sinusoidal_ThroughScreen/SP_ORIGIN_RTL_M30_SIN2_AMP_L.prefab"
+  },
+  {
+   "id": "s1_bomber",
+   "displayName": "War-paint bomber over the first convoy",
+   "timingMode": "SpatialAuto",
+   "spatialEntry": "Edge",
+   "count": 1,
+   "healthOfEnemy": 60,
+   "spawn": {
+    "intervalSeconds": 1
+   },
+   "speed": 9,
+   "spawnType": "Auto",
+   "spawnPoint": "GlobalObjectId_V1-2-d5102c44ebf0dd347965bd22a34ce3bc-3154703066120165367-38915394",
+   "enemyPrefabName": "Assets/_Game/MY_Prefabs/EnemyPrefabs/ENEMY_SHIPS/MY_BOMBER_enemy.prefab",
+   "spawnTeleportType": "None",
+   "mlbPrefabName": "MLB_BomberBombs",
+   "splineName": "Assets/_Game/MY_Splines/06_Special_Paths/SP_RTL_BomberTwoPasses_HighToLow_01.prefab"
+  },
+  {
+   "id": "s1_bus_convoy_1",
+   "displayName": "Evacuation convoy 1",
+   "timingMode": "SpatialAuto",
+   "spatialEntry": "Deep",
+   "count": 2,
+   "healthOfEnemy": 12,
+   "spawn": {
+    "intervalSeconds": 5
+   },
+   "speed": 1.75,
+   "spawnType": "Auto",
+   "spawnPoint": "GlobalObjectId_V1-2-d5102c44ebf0dd347965bd22a34ce3bc-6714660411903293247-38915394",
+   "enemyPrefabName": "Assets/_Game/MY_Core/MY_Resources/Resources/HumanEvacuationV2/EVAC_CITY_BUS_V2.prefab",
+   "spawnTeleportType": "None",
+   "passengerCount": 20,
+   "trackRoadId": "last-city-humanity-escape-road",
+   "trackBehavior": "Forward",
+   "trackInitialDirection": 1
+  },
+  {
+   "id": "s1_pipe_guards",
+   "displayName": "Robots guard the pipe",
+   "timingMode": "SpatialAuto",
+   "spatialEntry": "Edge",
+   "count": 2,
+   "healthOfEnemy": 6,
+   "spawn": {
+    "intervalSeconds": 3
+   },
+   "speed": 2.5,
+   "spawnType": "Auto",
+   "spawnPoint": "GlobalObjectId_V1-2-d5102c44ebf0dd347965bd22a34ce3bc-4635112842269553422-38915394",
+   "enemyPrefabName": "Assets/_Game/MY_Prefabs/EnemyPrefabs/MY_Robots/Sentry/MY_Robot_Sentry.prefab",
+   "spawnTeleportType": "None",
+   "trackBehavior": "PingPong",
+   "trackPingPongDistance": 20,
+   "trackRoadId": "last-city-robot-pipe",
+   "trackInitialDirection": -1
+  },
+  {
+   "id": "s1_red_from_below",
+   "displayName": "Red wing from the street",
+   "timingMode": "SpatialAuto",
+   "spatialEntry": "Deep",
+   "count": 5,
+   "healthOfEnemy": 3,
+   "spawn": {
+    "intervalSeconds": 0.8
+   },
+   "speed": 9,
+   "spawnType": "Auto",
+   "spawnPoint": "GlobalObjectId_V1-2-d5102c44ebf0dd347965bd22a34ce3bc-5648533452487943892-38915394",
+   "enemyPrefabName": "Assets/_Game/MY_Prefabs/EnemyPrefabs/ENEMY_SHIPS/Red_Enemy.prefab",
+   "spawnTeleportType": "None",
+   "mlbPrefabName": "MLB_Boomerang",
+   "splineName": "Assets/_Game/MY_Splines/08_Sinusoidal_ThroughScreen/SP_ORIGIN_RTL_A30_SIN1_AMP_L.prefab"
+  },
+  {
+   "id": "s1_atoms_top",
+   "displayName": "Atoms from above",
+   "timingMode": "SpatialAuto",
+   "spatialEntry": "Deep",
+   "count": 5,
+   "healthOfEnemy": 4,
+   "spawn": {
+    "intervalSeconds": 0.8
+   },
+   "speed": 9,
+   "spawnType": "Auto",
+   "spawnPoint": "GlobalObjectId_V1-2-d5102c44ebf0dd347965bd22a34ce3bc-1592638881955241801-38915394",
+   "enemyPrefabName": "Assets/_Game/MY_Prefabs/EnemyPrefabs/ENEMY_SHIPS/atom_enemy.prefab",
+   "spawnTeleportType": "None",
+   "mlbPrefabName": "MLB_Plus",
+   "splineName": "Assets/_Game/MY_Splines/08_Sinusoidal_ThroughScreen/SP_ORIGIN_RTL_M15_SIN1_AMP_L.prefab"
+  },
+  {
+   "id": "s1_homing_under_roof",
+   "displayName": "Homing cones under the roof",
+   "timingMode": "SpatialAuto",
+   "spatialEntry": "Edge",
+   "count": 5,
+   "healthOfEnemy": 4,
+   "spawn": {
+    "intervalSeconds": 0.9
+   },
+   "speed": 8,
+   "spawnType": "Auto",
+   "spawnPoint": "GlobalObjectId_V1-2-d5102c44ebf0dd347965bd22a34ce3bc-6179247923461927102-38915394",
+   "enemyPrefabName": "Assets/_Game/MY_Prefabs/EnemyPrefabs/ENEMY_SHIPS/Cone_homing_Enemy.prefab",
+   "spawnTeleportType": "None",
+   "mlbPrefabName": "MLB_Homing",
+   "splineName": "Assets/_Game/MY_Splines/01_Straights_And_Gentle_Waves/SP_RTL_GentleWave_MidToMid_F5S0_01.prefab"
+  },
+  {
+   "id": "s1_pincer_low",
+   "displayName": "Pincer: low",
+   "timingMode": "SpatialAuto",
+   "spatialEntry": "Edge",
+   "count": 4,
+   "healthOfEnemy": 5,
+   "spawn": {
+    "intervalSeconds": 1
+   },
+   "speed": 9,
+   "spawnType": "Auto",
+   "spawnPoint": "GlobalObjectId_V1-2-d5102c44ebf0dd347965bd22a34ce3bc-2382891134757758221-38915394",
+   "enemyPrefabName": "Assets/_Game/MY_Prefabs/EnemyPrefabs/ENEMY_SHIPS/Gradius_enemy.prefab",
+   "spawnTeleportType": "None",
+   "mlbPrefabName": "MLB_HOVL_RedArrow",
+   "splineName": "Assets/_Game/MY_Splines/08_Sinusoidal_ThroughScreen/SP_ORIGIN_RTL_A00_SIN2_AMP_M.prefab"
+  },
+  {
+   "id": "s1_pincer_high",
+   "displayName": "Pincer: high",
+   "timingMode": "SpatialAuto",
+   "spatialEntry": "Edge",
+   "count": 5,
+   "healthOfEnemy": 3,
+   "spawn": {
+    "intervalSeconds": 0.8
+   },
+   "speed": 10,
+   "spawnType": "Auto",
+   "spawnPoint": "GlobalObjectId_V1-2-d5102c44ebf0dd347965bd22a34ce3bc-276020111411595284-38915394",
+   "enemyPrefabName": "Assets/_Game/MY_Prefabs/EnemyPrefabs/ENEMY_SHIPS/StarKnife_Enemy.prefab",
+   "spawnTeleportType": "None",
+   "mlbPrefabName": "MLB_Axe",
+   "splineName": "Assets/_Game/MY_Splines/01_Straights_And_Gentle_Waves/SP_RTL_SlopingLine_MidToMid_F5S1_01.prefab"
+  },
+  {
+   "id": "s1_pipe_assault",
+   "displayName": "Robots cross the pipe",
+   "timingMode": "SpatialAuto",
+   "spatialEntry": "Edge",
+   "count": 3,
+   "healthOfEnemy": 7,
+   "spawn": {
+    "intervalSeconds": 2.5
+   },
+   "speed": 3,
+   "spawnType": "Auto",
+   "spawnPoint": "GlobalObjectId_V1-2-d5102c44ebf0dd347965bd22a34ce3bc-2439537389641941534-38915394",
+   "enemyPrefabName": "Assets/_Game/MY_Prefabs/EnemyPrefabs/MY_Robots/Sentry/MY_Robot_Sentry.prefab",
+   "spawnTeleportType": "None",
+   "trackBehavior": "Forward",
+   "trackRoadId": "last-city-robot-pipe",
+   "trackInitialDirection": -1
+  },
+  {
+   "id": "s2_firebird_bombers",
+   "displayName": "Fire birds bomb the road",
+   "timingMode": "SpatialAuto",
+   "spatialEntry": "Edge",
+   "count": 6,
+   "healthOfEnemy": 4,
+   "spawn": {
+    "intervalSeconds": 0.8
+   },
+   "speed": 9,
+   "spawnType": "Auto",
+   "spawnPoint": "GlobalObjectId_V1-2-d5102c44ebf0dd347965bd22a34ce3bc-557010377733078842-38915394",
+   "enemyPrefabName": "Assets/_Game/MY_Prefabs/EnemyPrefabs/ENEMY_SHIPS/FIRE_BIRD_enemy.prefab",
+   "spawnTeleportType": "None",
+   "mlbPrefabName": "MLB_bombs_gravit",
+   "splineName": "Assets/_Game/MY_Splines/09_Spirals_And_Attack_Runs/SP_ORIGIN_RTL_DoubleOrbit_ExitLeft.prefab"
+  },
+  {
+   "id": "s2_bomber",
+   "displayName": "War-paint bomber over the second convoy",
+   "timingMode": "SpatialAuto",
+   "spatialEntry": "Edge",
+   "count": 1,
+   "healthOfEnemy": 80,
+   "spawn": {
+    "intervalSeconds": 1
+   },
+   "speed": 9,
+   "spawnType": "Auto",
+   "spawnPoint": "GlobalObjectId_V1-2-d5102c44ebf0dd347965bd22a34ce3bc-2704505622071613652-38915394",
+   "enemyPrefabName": "Assets/_Game/MY_Prefabs/EnemyPrefabs/ENEMY_SHIPS/MY_BOMBER_enemy.prefab",
+   "spawnTeleportType": "None",
+   "mlbPrefabName": "MLB_BomberBombs",
+   "splineName": "Assets/_Game/MY_Splines/06_Special_Paths/SP_RTL_BomberTwoPasses_HighToLow_01.prefab"
+  },
+  {
+   "id": "s2_bus_convoy_2",
+   "displayName": "Evacuation convoy 2",
+   "timingMode": "SpatialAuto",
+   "spatialEntry": "Deep",
+   "count": 2,
+   "healthOfEnemy": 14,
+   "spawn": {
+    "intervalSeconds": 5
+   },
+   "speed": 1.75,
+   "spawnType": "Auto",
+   "spawnPoint": "GlobalObjectId_V1-2-d5102c44ebf0dd347965bd22a34ce3bc-1143193031491246511-38915394",
+   "enemyPrefabName": "Assets/_Game/MY_Core/MY_Resources/Resources/HumanEvacuationV2 1/EVAC_CITY_BUS_2_V2.prefab",
+   "spawnTeleportType": "None",
+   "passengerCount": 25,
+   "trackRoadId": "last-city-humanity-escape-road",
+   "trackBehavior": "Forward",
+   "trackInitialDirection": 1
+  },
+  {
+   "id": "s2_gunners",
+   "displayName": "Gunners over the convoy",
+   "timingMode": "SpatialAuto",
+   "spatialEntry": "Edge",
+   "count": 5,
+   "healthOfEnemy": 5,
+   "spawn": {
+    "intervalSeconds": 0.9
+   },
+   "speed": 8,
+   "spawnType": "Auto",
+   "spawnPoint": "GlobalObjectId_V1-2-d5102c44ebf0dd347965bd22a34ce3bc-5848506053048838519-38915394",
+   "enemyPrefabName": "Assets/_Game/MY_Prefabs/EnemyPrefabs/ENEMY_SHIPS/gunner_enemy.prefab",
+   "spawnTeleportType": "None",
+   "mlbPrefabName": "MLB_HOVL_PinkArrow",
+   "splineName": "Assets/_Game/MY_Splines/02_Horizontal_Waves_And_Arcs/SP_RTL_BroadWave_MidToMid_F5S0_02.prefab"
+  },
+  {
+   "id": "s2_tank_roadblock",
+   "displayName": "Tank blocks the escape road",
+   "timingMode": "SpatialAuto",
+   "spatialEntry": "Edge",
+   "count": 1,
+   "healthOfEnemy": 18,
+   "spawn": {
+    "intervalSeconds": 1
+   },
+   "speed": 1.5,
+   "spawnType": "Auto",
+   "spawnPoint": "GlobalObjectId_V1-2-d5102c44ebf0dd347965bd22a34ce3bc-2742077563198042810-38915394",
+   "enemyPrefabName": "Assets/_Game/MY_Prefabs/EnemyPrefabs/ENEMY_SHIPS/myTank_A.prefab",
+   "spawnTeleportType": "None",
+   "trackRoadId": "last-city-humanity-escape-road",
+   "trackBehavior": "Forward",
+   "trackInitialDirection": -1
+  },
+  {
+   "id": "s2_cross_red",
+   "displayName": "Crossing: red",
+   "timingMode": "SpatialAuto",
+   "spatialEntry": "Edge",
+   "count": 5,
+   "healthOfEnemy": 4,
+   "spawn": {
+    "intervalSeconds": 0.9
+   },
+   "speed": 9,
+   "spawnType": "Auto",
+   "spawnPoint": "GlobalObjectId_V1-2-d5102c44ebf0dd347965bd22a34ce3bc-8141095077009574288-38915394",
+   "enemyPrefabName": "Assets/_Game/MY_Prefabs/EnemyPrefabs/ENEMY_SHIPS/Red_Enemy.prefab",
+   "spawnTeleportType": "None",
+   "mlbPrefabName": "MLB_FireBall",
+   "splineName": "Assets/_Game/MY_Splines/08_Sinusoidal_ThroughScreen/SP_ORIGIN_RTL_A00_SIN2_AMP_M.prefab"
+  },
+  {
+   "id": "s2_cross_cones",
+   "displayName": "Crossing: cones",
+   "timingMode": "SpatialAuto",
+   "spatialEntry": "Edge",
+   "count": 5,
+   "healthOfEnemy": 4,
+   "spawn": {
+    "intervalSeconds": 0.9
+   },
+   "speed": 9,
+   "spawnType": "Auto",
+   "spawnPoint": "GlobalObjectId_V1-2-d5102c44ebf0dd347965bd22a34ce3bc-6624486394466659793-38915394",
+   "enemyPrefabName": "Assets/_Game/MY_Prefabs/EnemyPrefabs/ENEMY_SHIPS/Cone_homing_Enemy.prefab",
+   "spawnTeleportType": "None",
+   "mlbPrefabName": "MLB_ReAngle_HOMING",
+   "splineName": "Assets/_Game/MY_Splines/02_Horizontal_Waves_And_Arcs/SP_RTL_BroadWave_MidToMid_F5S0_02.prefab"
+  },
+  {
+   "id": "s2_mid_boss",
+   "displayName": "MID BOSS: Mini Boss at the garage",
+   "timingMode": "SpatialAuto",
+   "spatialEntry": "Inside",
+   "count": 1,
+   "healthOfEnemy": 14,
+   "spawn": {
+    "intervalSeconds": 1
+   },
+   "speed": 1,
+   "spawnType": "Auto",
+   "spawnPoint": "GlobalObjectId_V1-2-d5102c44ebf0dd347965bd22a34ce3bc-8905796230869934559-38915394",
+   "enemyPrefabName": "Assets/_Game/MY_Prefabs/EnemyPrefabs/MY_BOSS_LIBRARY/MY_Mini Boss.prefab",
+   "spawnTeleportType": "WarpBlue",
+   "mlbPrefabName": "MLB_BigBossGunRing",
+   "spawnTeleportDuration": 3
+  },
+  {
+   "id": "s3_bomber",
+   "displayName": "War-paint bomber, last raid",
+   "timingMode": "SpatialAuto",
+   "spatialEntry": "Edge",
+   "count": 1,
+   "healthOfEnemy": 90,
+   "spawn": {
+    "intervalSeconds": 1
+   },
+   "speed": 9,
+   "spawnType": "Auto",
+   "spawnPoint": "GlobalObjectId_V1-2-d5102c44ebf0dd347965bd22a34ce3bc-4681886938099803884-38915394",
+   "enemyPrefabName": "Assets/_Game/MY_Prefabs/EnemyPrefabs/ENEMY_SHIPS/MY_BOMBER_enemy.prefab",
+   "spawnTeleportType": "None",
+   "mlbPrefabName": "MLB_BomberBombs",
+   "splineName": "Assets/_Game/MY_Splines/06_Special_Paths/SP_RTL_BomberTwoPasses_HighToLow_01.prefab"
+  },
+  {
+   "id": "s3_gradius_loops",
+   "displayName": "Gradius loops",
+   "timingMode": "SpatialAuto",
+   "spatialEntry": "Edge",
+   "count": 5,
+   "healthOfEnemy": 5,
+   "spawn": {
+    "intervalSeconds": 0.9
+   },
+   "speed": 10,
+   "spawnType": "Auto",
+   "spawnPoint": "GlobalObjectId_V1-2-d5102c44ebf0dd347965bd22a34ce3bc-2883502337891977537-38915394",
+   "enemyPrefabName": "Assets/_Game/MY_Prefabs/EnemyPrefabs/ENEMY_SHIPS/Gradius_enemy.prefab",
+   "spawnTeleportType": "None",
+   "mlbPrefabName": "MLB_BoomerangCircle",
+   "splineName": "Assets/_Game/MY_Splines/09_Spirals_And_Attack_Runs/SP_ORIGIN_RTL_DoubleOrbit_ExitLeft.prefab"
+  },
+  {
+   "id": "s3_knives",
+   "displayName": "Knives sweep high",
+   "timingMode": "SpatialAuto",
+   "spatialEntry": "Edge",
+   "count": 5,
+   "healthOfEnemy": 4,
+   "spawn": {
+    "intervalSeconds": 0.7
+   },
+   "speed": 11,
+   "spawnType": "Auto",
+   "spawnPoint": "GlobalObjectId_V1-2-d5102c44ebf0dd347965bd22a34ce3bc-748971199501108815-38915394",
+   "enemyPrefabName": "Assets/_Game/MY_Prefabs/EnemyPrefabs/ENEMY_SHIPS/StarKnife_Enemy.prefab",
+   "spawnTeleportType": "None",
+   "mlbPrefabName": "MLB_HOVL_BlueRapid",
+   "splineName": "Assets/_Game/MY_Splines/01_Straights_And_Gentle_Waves/SP_RTL_GentleWave_MidToMid_F5S0_01.prefab"
+  },
+  {
+   "id": "s3_firebirds_dive",
+   "displayName": "Fire birds dive again",
+   "timingMode": "SpatialAuto",
+   "spatialEntry": "Deep",
+   "count": 6,
+   "healthOfEnemy": 5,
+   "spawn": {
+    "intervalSeconds": 0.7
+   },
+   "speed": 10,
+   "spawnType": "Auto",
+   "spawnPoint": "GlobalObjectId_V1-2-d5102c44ebf0dd347965bd22a34ce3bc-4235753713191813576-38915394",
+   "enemyPrefabName": "Assets/_Game/MY_Prefabs/EnemyPrefabs/ENEMY_SHIPS/FIRE_BIRD_enemy.prefab",
+   "spawnTeleportType": "None",
+   "mlbPrefabName": "MLB_bombs_gravit",
+   "splineName": "Assets/_Game/MY_Splines/08_Sinusoidal_ThroughScreen/SP_ORIGIN_RTL_M45_SIN1_AMP_L.prefab"
+  },
+  {
+   "id": "s3_slicers_snake",
+   "displayName": "Slicers snake attack",
+   "timingMode": "SpatialAuto",
+   "spatialEntry": "Edge",
+   "count": 5,
+   "healthOfEnemy": 5,
+   "spawn": {
+    "intervalSeconds": 0.8
+   },
+   "speed": 10,
+   "spawnType": "Auto",
+   "spawnPoint": "GlobalObjectId_V1-2-d5102c44ebf0dd347965bd22a34ce3bc-1670605342861818429-38915394",
+   "enemyPrefabName": "Assets/_Game/MY_Prefabs/EnemyPrefabs/ENEMY_SHIPS/My_Slicer_enemy.prefab",
+   "spawnTeleportType": "None",
+   "mlbPrefabName": "MLB_ReAngle",
+   "splineName": "Assets/_Game/MY_Splines/09_Spirals_And_Attack_Runs/SP_ORIGIN_RTL_SnakeAttack_ExitLeft.prefab"
+  },
+  {
+   "id": "s3_last_gunners",
+   "displayName": "Last guard",
+   "timingMode": "SpatialAuto",
+   "spatialEntry": "Edge",
+   "count": 6,
+   "healthOfEnemy": 6,
+   "spawn": {
+    "intervalSeconds": 0.8
+   },
+   "speed": 9,
+   "spawnType": "Auto",
+   "spawnPoint": "GlobalObjectId_V1-2-d5102c44ebf0dd347965bd22a34ce3bc-4789036334900538042-38915394",
+   "enemyPrefabName": "Assets/_Game/MY_Prefabs/EnemyPrefabs/ENEMY_SHIPS/gunner_enemy.prefab",
+   "spawnTeleportType": "None",
+   "mlbPrefabName": "MLB_HOVL_ElectroHoming",
+   "splineName": "Assets/_Game/MY_Splines/01_Straights_And_Gentle_Waves/SP_RTL_GentleWave_MidToMid_F5S0_01.prefab"
+  },
+  {
+   "id": "s3_final_boss",
+   "displayName": "FINAL BOSS: Vorak Command Dreadnought",
+   "timingMode": "SpatialAuto",
+   "spatialEntry": "Inside",
+   "count": 1,
+   "healthOfEnemy": 25,
+   "spawn": {
+    "intervalSeconds": 1
+   },
+   "speed": 1,
+   "spawnType": "Auto",
+   "spawnPoint": "GlobalObjectId_V1-2-d5102c44ebf0dd347965bd22a34ce3bc-6330223562280841777-38915394",
+   "enemyPrefabName": "Assets/_Game/MY_Prefabs/EnemyPrefabs/MY_BOSS_LIBRARY/MY_VORAK_COMMAND_DREADNOUGHT.prefab",
+   "spawnTeleportType": "ShockwavePurple",
+   "mlbPrefabName": "MLB_HOVL_ElectroHoming",
+   "spawnTeleportDuration": 3
+  }
+ ]
+}
