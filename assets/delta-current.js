@@ -47,7 +47,8 @@ function mountPlayer(play,{svg,scroll,el,X,Y,pts,info,W,H,frame}){
  rect.append(el('rect',{x:0,y:0,width:bw,height:bh,class:'edge'}),grip,tab);
  const ships=el('g',{class:'ships'});svg.append(ships,rect);
  const rowOf=n=>$('waveRows').querySelector('tr[data-wave="'+n+'"]');
- const label=w=>w.title||(w.enemy||'').replace(/_/g,' ');
+ // Isolated, so an English wave name never reorders the Hebrew sentence around it.
+ const label=w=>'\u2068'+(w.title||w.enemy||'').replace(/_/g,' ')+'\u2069';
  const how={spline:'נע על Spline',road:'נוסע על מסלול',boss:'בוס: מוצג בנקודת הכניסה עד סוף השלב, התנועה והקרב נקבעים במשחק',unknown:'מוצג בנקודת הכניסה בלבד, התנועה נקבעת במשחק'};
  const pool=[];
  // One reusable marker per ship on screen, so playing does not rebuild the picture every frame.
@@ -61,7 +62,7 @@ function mountPlayer(play,{svg,scroll,el,X,Y,pts,info,W,H,frame}){
   rect.setAttribute('transform','translate('+(B.minX+shift-frame.minX).toFixed(3)+' '+(frame.maxY-B.maxY).toFixed(3)+')');
   for(const i of play.items){
    const list=M.shipsAt(play,i,t,LevelTimeline),w=i.wave,on=list.length>0||(t>=i.at&&t<i.at+Math.max(1,i.count)*i.interval);
-   traces.get(i)?.classList.toggle('on',on);rowOf(w.number)?.classList.toggle('live',on);if(on)live.push(w);
+   traces.get(i)?.classList.toggle('on',on);rowOf(w.number)?.classList.toggle('live',on);if(list.some(s=>s.inside))live.push(w);
    for(const s of list){const m=marker(n++);m.item=i;m.g.style.display='';m.g.setAttribute('transform','translate('+X(s.x)+' '+Y(s.y)+')'+(w.boss?' scale(2)':''));m.g.classList.toggle('out',!s.inside);m.g.classList.toggle('still',i.motion==='boss'||i.motion==='unknown');m.dot.setAttribute('fill',color(w.number));m.ring.style.display=w.launches.length?'':'none';m.text.textContent=w.number;if(s.inside)inside++;}
   }
   for(let k=n;k<pool.length;k++)pool[k].g.style.display='none';
