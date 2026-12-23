@@ -45,7 +45,14 @@ async function verify(){
   }
   if(!ref){
    const expected=[manifest,...m.files.map(f=>f.name)].sort();
-   for(const dir of [current,stack])assert.deepEqual((await fs.readdir(path.join(root,dir))).sort(),expected,dir+' contains undeclared or missing files');
+   // COPY AI overwrites CURRENT but does not delete, so numbered pages of a larger earlier capture can
+   // remain there. The manifest is the authoritative list: report those pages, fail on anything else.
+   const page=/^(?:NAV_ATLAS_N\d+\.svg|SPLINE_ATLAS_\d+\.png|LAYER0_(?:CLEAN|SPATIAL_MAP)_REGION_\d+\.svg)$/;
+   const found=(await fs.readdir(path.join(root,current))).sort();
+   const leftover=found.filter(f=>!expected.includes(f)&&page.test(f));
+   if(leftover.length)console.warn(level.id+': pages from an earlier capture remain in CURRENT: '+leftover.join(', '));
+   assert.deepEqual(found.filter(f=>!leftover.includes(f)),expected,current+' contains undeclared or missing files');
+   assert.deepEqual((await fs.readdir(path.join(root,stack))).sort(),expected,stack+' contains undeclared or missing files');
   }
   const assets=M.parseWaveCatalog(b.context);
   const entry={level:level.id,snapshot:m.snapshotId,verifiedFiles:count,readyForPlanning:b.ready,waves:b.snapshot.waveCount,stages:b.snapshot.stageLines?.length||0,activeSpawnPoints:M.activeSpawns(b.snapshot).length,enemies:assets.enemies.length,humanity:assets.humanity.length,effects:M.activeEffects(b.snapshot).length};
