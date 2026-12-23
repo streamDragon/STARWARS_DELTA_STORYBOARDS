@@ -72,7 +72,7 @@
       "spawnPoint": "Required explicit existing active Layer0 leaf, stableId or exact hierarchy path. No default, group, inactive or generated-on-import points."
     },
     "stage": {
-      "mode": "All stages require designer-authored End Lines. stageIndex optional derived hint; omit in new JSON. Both TryApplyJsonAddToStageLines and TryApplyJsonReplaceAll calculate stage and sort. Maximum 40 waves per stage.",
+      "mode": "All stages require designer-authored End Lines. stageIndex optional derived hint; omit in new JSON. TryApplyJsonAddToStageLines, TryApplyJsonReplaceStage and TryApplyJsonReplaceAll all calculate stage and sort. Maximum 40 waves per stage.",
       "boss": "Boss blocks spatial progression until authoritative death, not end of Stage. Semantic state fixture passed; real PlayMode encounter still pending.",
       "transition": "Only designer-authored spatial End Lines control normal stage progression."
     },
@@ -105,7 +105,8 @@
     },
     "automation": {
       "current": "TryApplyJsonReplaceAll replaces wave lists only; preserves stage names, IDs, settings and End Lines according to updated ApplyPlan source.",
-      "append": "TryApplyJsonAddToStageLines available in Reverse Wave Authoring; automation facade currently invokes replacement.",
+      "append": "TryApplyJsonAddToStageLines adds waves; a wave whose id already exists in the level (waveId in the COPY AI wave list) is updated instead of added twice.",
+      "replaceStage": "TryApplyJsonReplaceStage (REPLACE ONLY STAGE N) replaces the waves of one Stage and leaves every other Stage untouched. To redo one Stage, return the complete wave list of that Stage only, every spawnPoint between the previous End Line and its own End Line, with ids not used in other Stages.",
       "warning": "Replacement removes existing waves. Verify current scene, stage layout and runtime acceptance before Apply."
     },
     "publisher": {
